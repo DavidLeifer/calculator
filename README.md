@@ -1,35 +1,14 @@
 - In progress GUI feature: history window
 
-Shortcuts (ctrl + f)
--   if (geometryRead[0] == 1) {
-
--   // 'write()' if the text coordinate is greater than the left most text window boundary.
-
--   if (keyInput == 61 && (intKeyInputIterator < 14 && intKeyInputIterator > 1)) {
-
 todo
 
--  minor change - eventCode == 6 hover commented out the scrollButton 'write()' minimum and
--                 it wrote the button regardless of 'totalCalculations' length - might break other stuff
-
--  eventCode == 4 and 6 the screenSizeOne button rectangle has to be the the same size as the buttons 'write()'
--    also hover on the historyButton is still on when the window is out.
-
-
-
-
-
 - clear history button in window
-
-- hold and drag scrollWheel button
 
 
 
 - minor todo - extract text from .log <- useful for restarting application.
 
 - the y coordinate overflow and the screenSize change
-
-
 
 - copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0)
 
@@ -54,8 +33,6 @@ if (previousKeyStart == 1) {
                        = 6
 }
 
-3.)
-
 - Fix 'screenSizeOne' text box dimensions
 
     - Click text input window to insert number - the coordinates of the text, the 'keyInputIterator' value for the 'charKeyInput[]'.
@@ -71,10 +48,17 @@ if (previousKeyStart == 1) {
   - Pressing 'Enter' after the '0' and '1' character elements without '=' or '-' resets the character array.
 
 
+- Miscellaneous notes
+
+-  minor change - eventCode == 6 hover commented out the scrollButton 'write()' minimum and
+-                 it wrote the button regardless of 'totalCalculations' length - might break other stuff
+
+-  eventCode == 4 and 6 the screenSizeOne button rectangle has to be the the same size as the buttons 'write()'
+-    also hover on the historyButton is still on when the window is out.
+
 First 'charKeyInput' is now 255 * sizeof()
 used to get resized several times without calloc() when removing characters but are commented out.
-- charKeyInput = malloc(
-
+  - Avoiding 'charKeyInput = malloc' to not use heap memory.
 
 # calculator
 
