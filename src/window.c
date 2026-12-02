@@ -567,13 +567,12 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
   createGCrectangle[14] = 0;
   createGCrectangle[15] = 0;
   // BGR color
-  createGCrectangle[16] = 200;
-  createGCrectangle[17] = 200;
-  createGCrectangle[18] = 200;
+  createGCrectangle[16] = 207;
+  createGCrectangle[17] = 207;
+  createGCrectangle[18] = 207;
   createGCrectangle[19] = 0;
 
   // 4) opcode 55 color for the text input window.
-    // this is repreated from the border color but is left in just in case.
   unsigned char createGCtextPolyfill[20];
   createGCtextPolyfill[0] = 55; // createGCtextPolyfill
   createGCtextPolyfill[1] = 0;
@@ -1911,6 +1910,21 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
   historyWindow[11] = gcID.four;
   int historyWindowWrite;
 
+  char historyWindowBorder[20];
+  historyWindowBorder[0] = 67;
+  historyWindowBorder[1] = 0;
+  historyWindowBorder[2] = 0b00000101;       // '5' Request length ( n / 4)
+  historyWindowBorder[3] = 0;
+  historyWindowBorder[4] = windowID.one;
+  historyWindowBorder[5] = windowID.two;
+  historyWindowBorder[6] = windowID.three;
+  historyWindowBorder[7] = windowID.four;
+  historyWindowBorder[8] = gcID.one;
+  historyWindowBorder[9] = gcID.two;
+  historyWindowBorder[10] = gcID.three;
+  historyWindowBorder[11] = gcID.four;
+  int historyWindowBorderWrite;
+
   // Order of the button rewrite by column from right to left
   // when the history window slides out of view.
   char historyWindowButton[9];
@@ -1972,12 +1986,45 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
   scrollButtonPolyfill[5] = subsetButtonPolyfill[5];
   scrollButtonPolyfill[6] = subsetButtonPolyfill[6];
   scrollButtonPolyfill[7] = subsetButtonPolyfill[7];
-  scrollButtonPolyfill[8] = gcID.one + gcIDFour;
+  scrollButtonPolyfill[8] = gcID.one + gcIDSix;
   scrollButtonPolyfill[9] = subsetButtonPolyfill[9];
   scrollButtonPolyfill[10] = subsetButtonPolyfill[10];
   scrollButtonPolyfill[11] = subsetButtonPolyfill[11];
-
   int scrollButtonPolyfillWrite;
+
+  // Scroll button background fill.
+  char scrollBackgroundPolyfill[20];
+  scrollBackgroundPolyfill[0] = subsetButtonPolyfill[0];
+  scrollBackgroundPolyfill[1] = subsetButtonPolyfill[1];
+  scrollBackgroundPolyfill[2] = subsetButtonPolyfill[2];
+  scrollBackgroundPolyfill[3] = subsetButtonPolyfill[3];
+  scrollBackgroundPolyfill[4] = subsetButtonPolyfill[4];
+  scrollBackgroundPolyfill[5] = subsetButtonPolyfill[5];
+  scrollBackgroundPolyfill[6] = subsetButtonPolyfill[6];
+  scrollBackgroundPolyfill[7] = subsetButtonPolyfill[7];
+  scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+  scrollBackgroundPolyfill[9] = subsetButtonPolyfill[9];
+  scrollBackgroundPolyfill[10] = subsetButtonPolyfill[10];
+  scrollBackgroundPolyfill[11] = subsetButtonPolyfill[11];
+  int scrollBackgroundPolyfillWrite;
+
+  // Records when the scroll button is clicked in 'eventCode 4'.
+  int scrollButtonRelease = 0;
+  // Records when the background is clicked in 'eventCode 4'.
+  int scrollBackground = 0;
+
+// Tracks 'eventCode 4' y coordinates.
+  int eventCodeFourY1 = 0;
+  int eventCodeFourY2 = 0;
+
+  // Overflow for the first scroll button y coordinate + height hover in eventCode 4.
+  int scrollButtonHeightY1 = 0;
+  int scrollButtonHeightY2 = 0;
+
+  // Tracks event code 6 scroll button coordinates for click and drag.
+  int eventCodeSixScroll14 = 0;
+  int eventCodeSixScroll15 = 0;
+
 ////
 
   if (geometryRead[0] == 1) {
@@ -2537,13 +2584,14 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             textButtonLowWidth = textButtonLowWidth - 255;
             textButtonHighWidth = textButtonHighWidth + 1;
           }
-          textBorder[16] = textButtonLowWidth;
-          textBorder[17] = textButtonHighWidth;
-          textBorderWrite = write(sock, textBorder, sizeof(textBorder));
           // Opcode 70 input and display fill.
           textPolyfill[16] = textButtonLowWidth;
           textPolyfill[17] = textButtonHighWidth;
           textPolyfillWrite = write(sock, textPolyfill, sizeof(textPolyfill));
+
+          textBorder[16] = textButtonLowWidth;
+          textBorder[17] = textButtonHighWidth;
+          textBorderWrite = write(sock, textBorder, sizeof(textBorder));
           //printf("i: %d  buttonText12XComparision: %d     buttonText[j][13]: %d    12\n", i, buttonText12XComparision, buttonText[j][13]);
           //printf("           subsetButtonText[12]: %d  subsetButtonText[13]: %d    12\n", subsetButtonText[12], subsetButtonText[13]);
           // Button borders and button text with one character 'write()'.
@@ -5296,16 +5344,14 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
 
         button = responseWindowInput[1];
-        //printf("%d\n", button);
-
         if (button == 1) {
           // '0' button mouse click.
           // printf("button = %d\n", button);
           //printf("mouseX = %d\n", mouseX);
           //printf("mouseY = %d\n", mouseY);
           // Drawing window from the top left (or right).
-          printf("    X1 responseWindowInput[24] = %d\n", responseWindowInput[24]);
-          printf("    X2 responseWindowInput[25] = %d\n", responseWindowInput[25]);
+          //printf("    X1 responseWindowInput[24] = %d\n", responseWindowInput[24]);
+          //printf("    X2 responseWindowInput[25] = %d\n", responseWindowInput[25]);
           printf("    Y1 responseWindowInput[26] = %d\n", responseWindowInput[26]);
           printf("    Y2 responseWindowInput[27] = %d\n", responseWindowInput[27]);
 
@@ -5597,7 +5643,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                       }
                     }
                   }
-                 }
+                }
               }
             }
             j++;
@@ -5628,6 +5674,19 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           }
           if (y1HighCheck == 0) {
             j = 0;
+          }
+
+          // Remove these buttons when the historyWindow is out.
+          if (historyCheck == 0) {
+            if (j == 5 || j == 6 || j == 7) { // 8, 9, 10
+              j = 0;
+            }
+            else if (j == 9 || j == 10 || j == 11) { // 4, 5, 6
+              j = 0;
+            }
+            else if (j == 13 || j == 14 || j == 15) { // 1, 2, 3
+              j = 0;
+            }
           }
 
           // Check for history/keyboard button
@@ -5861,6 +5920,38 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             else if (j == 20) {
               keyInput = 61;
             }
+
+/*
+                  historyWindow[16] = j; // (buttonBorder[4][16] * i) + 20 + 1
+                  historyWindow[17] = buttonBorder[4][17];
+                  historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+
+                  historyWindowBorder[16] = j;
+                  historyWindowBorder[17] = buttonBorder[4][17];
+                  historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+
+                  // Rewrite the buttons 7, 11, 15, 6, 10, 14, 5, 9, 13
+                  // char historyWindowButton[9];
+                  // History window x coordinate is less than the 'nth' column x coordinate (left side of button).
+                  subsetButtonPolyfill[8] = gcID.one + gcIDFour;
+                  m = 0;
+                  n = 0;
+                  k = 0;
+                  // 7, 11, 15
+                  if ( historyWindow[16] < (buttonPolyfill[7][12] + buttonPolyfill[7][16]) ) {
+                    m = 0;
+                    n = 3;
+                  }
+                  if (historyWindow[16] < (buttonPolyfill[6][12] + buttonPolyfill[7][16])) {
+                    m = 3;
+                    n = 6;
+                  }
+                  if (historyWindow[16] < (buttonPolyfill[5][12] + buttonPolyfill[7][16])) {
+                    m = 6;
+                    n = 9;
+                  }
+*/
+
           }
           // 'screenCheckOne' 1.) larger screen size.
           else if (screenCheckOne == 1) {
@@ -6060,9 +6151,10 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
           if (j == 42) {
             // 'write()' the button's background.
-            historyButtonPolyfill[8] = gcID.one + gcIDFour;
-            historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
-            borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+            //historyButtonPolyfill[8] = gcID.one + gcIDFour;
+            //historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+            //borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+            // Button is pressed to retract the historyWindow.
             if (historyCheck == 0) {
               // Redefine the 'clearArea' opcode 61 packet to the current specifications.
               // XY coordinates.
@@ -6078,6 +6170,10 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
               historyCheck = 1;
               //printf("write the history button\n");
+
+              historyButtonPolyfill[8] = gcID.one + gcIDSix;
+              historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+              borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
 
               // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
               i = 0;      // x
@@ -6194,23 +6290,31 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               historyWindow[13] = 0;
               historyWindow[14] = buttonBorder[8][14];
               historyWindow[15] = buttonBorder[8][15];
-              // height, width + n to cover the borders.
+              // height, width + n to cover the button borders.
               historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
               historyWindow[19] = buttonBorder[4][19];
-              // Clear the window before.
+
+              historyWindowBorder[12] = 0;
+              historyWindowBorder[13] = 0;
+              historyWindowBorder[14] = buttonBorder[8][14];
+              historyWindowBorder[15] = buttonBorder[8][15];
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+              historyWindowBorder[19] = buttonBorder[4][19];
+
+              // Clear the window while the window retracts.
               clearArea[8] = 0;
               clearArea[9] = 0;
               clearArea[10] = historyWindow[14];
               clearArea[11] = historyWindow[15];
               //
               //
-              clearArea[14] = historyWindow[18];
+              clearArea[14] = historyWindow[18] + 1; // todo y overflow
               clearArea[15] = historyWindow[19];
 
               i = 0;
               j = (buttonBorder[4][16] * 4) + 20 + 2;
               //while (i < ( (buttonBorder[4][16] * 4) + 20 + 1) ) {      // 5
-              // Increasing the number and modulo division by a decimal place determines speed.
+              // Decreasing the number and modulo division by a decimal place determines speed.
               while (i < 25000) {
                 if (i % 100 == 0) {
                   // Clears the entire width of the history window.
@@ -6220,11 +6324,13 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                   clearArea[13] = buttonBorder[4][17];
                   clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
-
                   historyWindow[16] = j; // (buttonBorder[4][16] * i) + 20 + 1
                   historyWindow[17] = buttonBorder[4][17];
                   historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
 
+                  historyWindowBorder[16] = j;
+                  historyWindowBorder[17] = buttonBorder[4][17];
+                  historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
 
                   // Rewrite the buttons 7, 11, 15, 6, 10, 14, 5, 9, 13
                   // char historyWindowButton[9];
@@ -6297,6 +6403,12 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                 //printf("i %d\n", i);
                 i++;
               }
+              // Remove the history window overhang.
+            // todo xy overflow
+              clearArea[12] = 2;
+              clearArea[13] = historyWindow[17];
+              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
               // Remove the delay graphic polyPoint 'write()'.
               // Might not exist but X11 probably uses memory to count.
               clearArea[8] = 0;
@@ -6322,6 +6434,11 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               clearArea[14] = historyButton[18];
               clearArea[15] = historyButton[19];
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+              historyButtonPolyfill[8] = gcID.one + gcIDSix;
+              historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+              borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
               // 'write()' the 'keyInput' to the user input window using 'textBorder' X and Y.
               //printf("keyInputText[12]: %d  keyInputText[13]: %d\n", textBorder[12] - 15 + textBorder[16], textBorder[13] + textBorder[17]);
               // Overflow for the y coordinate
@@ -6536,6 +6653,18 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                   i++;
                 }
               }
+
+              // Clear the window before.
+              clearArea[8] = 0;
+              clearArea[9] = 0;
+              clearArea[10] = historyWindow[14];
+              clearArea[11] = historyWindow[15];
+              //
+              //
+              clearArea[14] = historyWindow[18] + 1; // todo y overflow
+              clearArea[15] = historyWindow[19];
+              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
               // 'historyWindow' slide out animation.
               // x, y
               historyWindow[12] = 0;
@@ -6545,15 +6674,35 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               // width, height  + n to cover the borders.
               historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
               historyWindow[19] = buttonBorder[4][19];
+              historyWindowBorder[12] = 0;
+              historyWindowBorder[13] = 0;
+              historyWindowBorder[14] = buttonBorder[8][14];
+              historyWindowBorder[15] = buttonBorder[8][15];
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+              historyWindowBorder[19] = buttonBorder[4][19];
+
               i = 0;
               j = 0;
               //while (i < ( (buttonBorder[4][16] * 4) + 20 + 1) ) {      // 5
               // Increasing the number and modulo division by a decimal place determines speed.
               while (i < 25000) {
                 if (i % 100 == 0) {
+
+                  // Clears the entire width of the history window.
+                // might have to clear sections instead of the entire window
+                  //clearArea[12] = (buttonBorder[4][16] * 4) + 20 + 2;
+                  clearArea[12] = j+5;
+                  clearArea[13] = buttonBorder[4][17];
+                  clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+
                   historyWindow[16] = j; // (buttonBorder[4][16] * i) + 20 + 1
                   historyWindow[17] = buttonBorder[4][17];
                   historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+
+                  historyWindowBorder[16] = j;
+                  historyWindowBorder[17] = buttonBorder[4][17];
+                  historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
                   if (j == ( (buttonBorder[4][16] * 4) + 20 + 2) ) {
                     break;
                   }
@@ -6582,6 +6731,18 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               clearArea[15] = 0;
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
+              // Scroll wheel track.
+            //todo overflow
+              scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
+              scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+              scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+              scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+
+              scrollBackgroundPolyfill[16] = 10;
+              scrollBackgroundPolyfill[17] = 0;
+              scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+              scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+              scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
               // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
               i = 0;
               //printf("not 0? %d  \n", keyInputAnswerCharLength);
@@ -6604,7 +6765,6 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                 i = 0;
                 m = 0;
               }
-
 
               //printf("i %d  total len %d\n", i, charKeyInputAnswerLength);
 
@@ -6769,19 +6929,502 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                 // Space incrementer.
                 j = j + 10;
               }
-
-//
-
+              // history window border 'write()' otherwise the scroll background covers the top.
+              historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
             }  // Closes the 'historyCheck == 1'
           }    // Closes the 'j' == 42
-        }      // Closes the (button == 1)
 
+
+
+
+
+
+
+
+
+
+          // Check for the 'scrollBackgroundPolyfill' button click.
+          // Changes the color to hover and increases or decreases the 'scrollM' integer that
+          // controls the vertical scroll wheel y axis coordinate.
+          if (j == 0 && visibleCalculations != 0) {
+            if (historyCheck == 0) {
+
+              // Clear the previous 'historyWindow' contents and 'write()'
+              // Redefine the 'clearArea' opcode 61 packet to the current specifications.
+              // XY coordinates.
+/*
+              clearArea[8] = historyWindow[12];
+              clearArea[9] = historyWindow[13];
+              clearArea[10] = historyWindow[14];
+              clearArea[11] = historyWindow[15];
+              // Width and height.
+              clearArea[12] = historyWindow[16];
+              clearArea[13] = historyWindow[17];
+              clearArea[14] = historyWindow[18];
+              clearArea[15] = historyWindow[19];
+//              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+              // x, y
+              historyWindow[12] = 0;
+              historyWindow[13] = 0;
+              historyWindow[14] = buttonBorder[8][14];
+              historyWindow[15] = buttonBorder[8][15];
+              // width, height  + n to cover the borders.
+              historyWindow[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+              historyWindow[17] = buttonBorder[4][17];
+              historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
+              historyWindow[19] = buttonBorder[4][19];
+  //            historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+*/
+              // There are two conditionals to check if the mouse clicks above or below the scroll wheel on the
+              // scrool wheel's background rectangle.
+
+              // Mouse clicks above the scroll wheel
+              x1LowCheck = 0;
+              y1LowCheck = 0;
+              x1HighCheck = 0;
+              y1HighCheck = 0;
+              x2LowCheck = 0;
+              y2LowCheck = 0;
+              x2HighCheck = 0;
+              y2HighCheck = 0;
+
+              //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
+
+              //printf("x %d %d y %d %d width %d %d height %d %d\n", scrollBackgroundPolyfill[12], scrollBackgroundPolyfill[13], scrollBackgroundPolyfill[14], scrollBackgroundPolyfill[15], scrollBackgroundPolyfill[16], scrollBackgroundPolyfill[17], scrollBackgroundPolyfill[18], scrollBackgroundPolyfill[19]);
+              // x2 low boundary
+            // todo overflow
+              if (responseWindowInput[25] >= scrollBackgroundPolyfill[13]) {
+                x2LowCheck = 1;
+                // The next comparison splits based on if the larger 'x2' number is '==' or '>'. The first 'if' has another
+                // condition for the 'x1' value which asks if the mouse click input 'responseWindowInput[24]' is '>=' the
+                // 'buttonBorder[j][12]' 'x1' border. If both those conditions are true, 'x1Lowcheck' is set to '1'. If they're
+                // not, the second split asks if only the 'x2' is '>' 'buttonBorder[j][13]' and sets 'x1LowCheck' to '1'. Otherwise
+                // 'x1LowCheck' remains '0' and a 'break;' would probably work to reduce further iterations.
+                if (responseWindowInput[25] == scrollBackgroundPolyfill[13] && responseWindowInput[24] >= scrollBackgroundPolyfill[12]) {
+                  x1LowCheck = 1;
+                }
+                else if (responseWindowInput[25] > scrollBackgroundPolyfill[13]) {
+                  x1LowCheck = 1;
+                }
+              }
+            // todo overflow does not account for [15] + [19]
+              scrollButtonHeightY1 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14]);
+              scrollButtonHeightY2 = scrollButtonPolyfill[15];
+              //printf("yy %d %d\n", scrollButtonHeightY1, scrollButtonHeightY2);
+
+              // 'y2' low is identical to the above explanation.
+              if (responseWindowInput[27] >= scrollBackgroundPolyfill[15]) {
+                y2LowCheck = 1;
+                if (responseWindowInput[27] == scrollBackgroundPolyfill[15] && responseWindowInput[26] >= scrollBackgroundPolyfill[14]) {
+                  y1LowCheck = 1;
+                }
+                else if (responseWindowInput[27] > scrollBackgroundPolyfill[15]) {
+                  y1LowCheck = 1;
+                }
+              }
+              // 'x2' high border reverses the greater than '>' comparisions to less than '<' and follows the same logic.
+              // x2 high
+              if (responseWindowInput[25] <= (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) ) {
+                x2HighCheck = 1;
+                if (responseWindowInput[25] == (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) && responseWindowInput[24] <= (scrollBackgroundPolyfill[12] + scrollBackgroundPolyfill[16]) ) {
+                  x1HighCheck = 1;
+                }
+                else if (responseWindowInput[25] < (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) ) {
+                  x1HighCheck = 1;
+                }
+              }
+              // y2 high
+              if (responseWindowInput[27] <= scrollButtonHeightY2 ) {
+                y2HighCheck = 1;
+                if (responseWindowInput[27] == scrollButtonHeightY2 && responseWindowInput[26] <= scrollButtonHeightY1 ) {
+                  y1HighCheck = 1;
+                }
+                else if (responseWindowInput[27] < scrollButtonHeightY2 ) {
+                  y1HighCheck = 1;
+                }
+              }
+              //printf("%d %d %d %d %d %d %d %d\n", x1LowCheck, y1LowCheck, x1HighCheck, y1HighCheck, x2LowCheck, y2LowCheck, x2HighCheck, y2HighCheck);
+              // If all the checks are true, the appropriate button is used for input.
+              if (x2LowCheck == 1) {
+                if (y2LowCheck == 1) {
+                  if (x2HighCheck == 1) {
+                    if (y2HighCheck == 1) {
+                      if (x1LowCheck == 1) {
+                        if (y1LowCheck == 1) {
+                          if (x1HighCheck == 1) {
+                            if (y1HighCheck == 1) {
+                              // historyWindow is out, the button click is '44' for the scroll background.
+                              if (historyCheck == 0) {
+                                // Indicates the scroll background was pressed for eventCode 5 to rewrite the color.
+                                scrollBackground = 1;
+                                //printf("rectangle track\n");
+                                // Changes the scroll background color to hover.
+                                scrollBackgroundPolyfill[8] = gcID.one;
+                                // Above the scroll wheel.
+                                scrollBackgroundPolyfill[18] = scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14];
+                              //todo overflow scrollBackgroundPolyfill[19] = ;
+                                scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+                                // Changes the scroll button color to hover.
+                                //scrollButtonPolyfill[8] = gcID.one;
+                                //scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+                                // history window border 'write()' otherwise the scroll background covers the top.
+                                //historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+                                scrollM--;
+                              }
+                              // 'j' is the history/keyboard button.
+                              //j = 44;
+                              //printf("button '  %d  '\n", j);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              // 'j' is not a button.
+              if (x2LowCheck == 0) {
+                j = 0;
+              }
+              if (y2LowCheck == 0) {
+                j = 0;
+              }
+              if (x2HighCheck == 0) {
+                j = 0;
+              }
+              if (y2HighCheck == 0) {
+                j = 0;
+              }
+              if (x1LowCheck == 0) {
+                j = 0;
+              }
+              if (y1LowCheck == 0) {
+                j = 0;
+              }
+              if (x1HighCheck == 0) {
+                j = 0;
+              }
+              if (y1HighCheck == 0) {
+                j = 0;
+              }
+
+              // Mouse clicks below the scroll wheel
+              x1LowCheck = 0;
+              y1LowCheck = 0;
+              x1HighCheck = 0;
+              y1HighCheck = 0;
+              x2LowCheck = 0;
+              y2LowCheck = 0;
+              x2HighCheck = 0;
+              y2HighCheck = 0;
+
+              //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
+
+              //printf("x %d %d y %d %d width %d %d height %d %d\n", scrollBackgroundPolyfill[12], scrollBackgroundPolyfill[13], scrollBackgroundPolyfill[14], scrollBackgroundPolyfill[15], scrollBackgroundPolyfill[16], scrollBackgroundPolyfill[17], scrollBackgroundPolyfill[18], scrollBackgroundPolyfill[19]);
+              // x2 low boundary
+            // todo overflow
+              if (responseWindowInput[25] >= scrollBackgroundPolyfill[13]) {
+                x2LowCheck = 1;
+                // The next comparison splits based on if the larger 'x2' number is '==' or '>'. The first 'if' has another
+                // condition for the 'x1' value which asks if the mouse click input 'responseWindowInput[24]' is '>=' the
+                // 'buttonBorder[j][12]' 'x1' border. If both those conditions are true, 'x1Lowcheck' is set to '1'. If they're
+                // not, the second split asks if only the 'x2' is '>' 'buttonBorder[j][13]' and sets 'x1LowCheck' to '1'. Otherwise
+                // 'x1LowCheck' remains '0' and a 'break;' would probably work to reduce further iterations.
+                if (responseWindowInput[25] == scrollBackgroundPolyfill[13] && responseWindowInput[24] >= scrollBackgroundPolyfill[12]) {
+                  x1LowCheck = 1;
+                }
+                else if (responseWindowInput[25] > scrollBackgroundPolyfill[13]) {
+                  x1LowCheck = 1;
+                }
+              }
+            // todo overflow does not account for [15] + [19]
+
+              scrollButtonHeightY1 = historyWindow[14] + historyWindow[18];
+              scrollButtonHeightY2 = historyWindow[14];
+              //printf("yy %d %d\n", scrollButtonHeightY1, scrollButtonHeightY2);
+
+              // 'y2' low is identical to the above explanation.
+              if (responseWindowInput[27] >= scrollBackgroundPolyfill[15]) {
+                y2LowCheck = 1;
+                if (responseWindowInput[27] == scrollBackgroundPolyfill[15] && responseWindowInput[26] >= (scrollBackgroundPolyfill[14] + scrollButtonPolyfill[18]) ) {
+                  y1LowCheck = 1;
+                }
+                else if (responseWindowInput[27] > scrollBackgroundPolyfill[15]) {
+                  y1LowCheck = 1;
+                }
+              }
+              // 'x2' high border reverses the greater than '>' comparisions to less than '<' and follows the same logic.
+              // x2 high
+              if (responseWindowInput[25] <= (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) ) {
+                x2HighCheck = 1;
+                if (responseWindowInput[25] == (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) && responseWindowInput[24] <= (scrollBackgroundPolyfill[12] + scrollBackgroundPolyfill[16]) ) {
+                  x1HighCheck = 1;
+                }
+                else if (responseWindowInput[25] < (scrollBackgroundPolyfill[13] + scrollBackgroundPolyfill[17]) ) {
+                  x1HighCheck = 1;
+                }
+              }
+              // y2 high
+              if (responseWindowInput[27] <= scrollButtonHeightY2 ) {
+                y2HighCheck = 1;
+                if (responseWindowInput[27] == scrollButtonHeightY2 && responseWindowInput[26] <= scrollButtonHeightY1 ) {
+                  y1HighCheck = 1;
+                }
+                else if (responseWindowInput[27] < scrollButtonHeightY2 ) {
+                  y1HighCheck = 1;
+                }
+              }
+              //printf("%d %d %d %d %d %d %d %d\n", x1LowCheck, y1LowCheck, x1HighCheck, y1HighCheck, x2LowCheck, y2LowCheck, x2HighCheck, y2HighCheck);
+              // If all the checks are true, the appropriate button is used for input.
+              if (x2LowCheck == 1) {
+                if (y2LowCheck == 1) {
+                  if (x2HighCheck == 1) {
+                    if (y2HighCheck == 1) {
+                      if (x1LowCheck == 1) {
+                        if (y1LowCheck == 1) {
+                          if (x1HighCheck == 1) {
+                            if (y1HighCheck == 1) {
+                              // historyWindow is out, the button click is '44' for the scroll background.
+                              if (historyCheck == 0) {
+                                // Indicates the scroll background was pressed for eventCode 5 to rewrite the color.
+                                scrollBackground = 1;
+                                //printf("rectangle track\n");
+                                scrollBackgroundPolyfill[8] = gcID.one;
+                              // todo overflow
+                                // top of button y axis plus button height
+                                if ( ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] ) > 255) {
+                                  scrollBackgroundPolyfill[14] = (scrollButtonPolyfill[14] + scrollButtonPolyfill[18]) - 255;
+                                  scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15] + 1;
+                                }
+                                else {
+                                  scrollBackgroundPolyfill[14] = scrollButtonPolyfill[14] + scrollButtonPolyfill[18];
+                                  scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15];
+                                }
+                                // Difference between bottom y axis of window and bottom y of the button
+                                scrollBackgroundPolyfill[18] = historyWindow[14] + historyWindow[18] - ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] );
+                              //todo overflow scrollBackgroundPolyfill[19] = ;
+                                scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+                                // Changes the scroll button color to hover.
+                                //scrollButtonPolyfill[8] = gcID.one;
+                                //scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+                                // history window border 'write()' otherwise the scroll background covers the top.
+                                //historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+                                scrollM++;
+                              }
+                              // 'j' is the history/keyboard button.
+                              //j = 44;
+                              //printf("button '  %d  '\n", j);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              // 'j' is not a button.
+              if (x2LowCheck == 0) {
+                j = 0;
+              }
+              if (y2LowCheck == 0) {
+                j = 0;
+              }
+              if (x2HighCheck == 0) {
+                j = 0;
+              }
+              if (y2HighCheck == 0) {
+                j = 0;
+              }
+              if (x1LowCheck == 0) {
+                j = 0;
+              }
+              if (y1LowCheck == 0) {
+                j = 0;
+              }
+              if (x1HighCheck == 0) {
+                j = 0;
+              }
+              if (y1HighCheck == 0) {
+                j = 0;
+              }
+
+
+
+
+
+
+            } // Closes 'historyCheck == 0'
+          }   // Closes 'if j == 0' check for 'j == 44' scroll background.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+///////////////////////////////
+///////////////////////////////
+
+
+
+          // Check for the scroll button
+          if (j == 0) {
+            x1LowCheck = 0;
+            y1LowCheck = 0;
+            x1HighCheck = 0;
+            y1HighCheck = 0;
+            x2LowCheck = 0;
+            y2LowCheck = 0;
+            x2HighCheck = 0;
+            y2HighCheck = 0;
+
+
+            //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
+
+            //printf("x %d %d y %d %d width %d %d height %d %d\n", scrollButtonPolyfill[12], scrollButtonPolyfill[13], scrollButtonPolyfill[14], scrollButtonPolyfill[15], scrollButtonPolyfill[16], scrollButtonPolyfill[17], scrollButtonPolyfill[18], scrollButtonPolyfill[19]);
+            // x2 low boundary
+          // todo overflow
+            if (responseWindowInput[25] >= scrollButtonPolyfill[13]) {
+              x2LowCheck = 1;
+              // The next comparison splits based on if the larger 'x2' number is '==' or '>'. The first 'if' has another
+              // condition for the 'x1' value which asks if the mouse click input 'responseWindowInput[24]' is '>=' the
+              // 'buttonBorder[j][12]' 'x1' border. If both those conditions are true, 'x1Lowcheck' is set to '1'. If they're
+              // not, the second split asks if only the 'x2' is '>' 'buttonBorder[j][13]' and sets 'x1LowCheck' to '1'. Otherwise
+              // 'x1LowCheck' remains '0' and a 'break;' would probably work to reduce further iterations.
+              if (responseWindowInput[25] == scrollButtonPolyfill[13] && responseWindowInput[24] >= scrollButtonPolyfill[12]) {
+                x1LowCheck = 1;
+              }
+              else if (responseWindowInput[25] > scrollButtonPolyfill[13]) {
+                x1LowCheck = 1;
+              }
+            }
+///////////////////////
+          // todo overflow does not account for [15] + [19]
+            // First y low and high are not converted.
+            if ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] > 255 ) {
+              scrollButtonHeightY1 = (scrollButtonPolyfill[14] + scrollButtonPolyfill[18]) - 255;
+              scrollButtonHeightY2 = scrollButtonPolyfill[15] + 1;
+            }
+            else {
+              scrollButtonHeightY1 = (scrollButtonPolyfill[14] + scrollButtonPolyfill[18]);
+              scrollButtonHeightY2 = scrollButtonPolyfill[15];
+            }
+
+            // 'y2' low is identical to the above explanation.
+            if (responseWindowInput[27] >= scrollButtonPolyfill[15]) {
+              y2LowCheck = 1;
+              if (responseWindowInput[27] == scrollButtonPolyfill[15] && responseWindowInput[26] >= scrollButtonPolyfill[14]) {
+                y1LowCheck = 1;
+              }
+              else if (responseWindowInput[27] > scrollButtonPolyfill[15]) {
+                y1LowCheck = 1;
+              }
+            }
+            // 'x2' high border reverses the greater than '>' comparisions to less than '<' and follows the same logic.
+            // x2 high
+            if (responseWindowInput[25] <= (scrollButtonPolyfill[13] + scrollButtonPolyfill[17]) ) {
+              x2HighCheck = 1;
+              if (responseWindowInput[25] == (scrollButtonPolyfill[13] + scrollButtonPolyfill[17]) && responseWindowInput[24] <= (scrollButtonPolyfill[12] + scrollButtonPolyfill[16]) ) {
+                x1HighCheck = 1;
+              }
+              else if (responseWindowInput[25] < (scrollButtonPolyfill[13] + scrollButtonPolyfill[17]) ) {
+                x1HighCheck = 1;
+              }
+            }
+            // y2 high
+          // todo overflow
+            if (responseWindowInput[27] <= scrollButtonHeightY2 ) {
+              y2HighCheck = 1;
+              if (responseWindowInput[27] == scrollButtonHeightY2 && responseWindowInput[26] <= scrollButtonHeightY1 ) {
+                y1HighCheck = 1;
+              }
+              else if (responseWindowInput[27] < scrollButtonHeightY2 ) {
+                y1HighCheck = 1;
+              }
+            }
+//            printf("%d %d %d %d %d %d %d %d\n", x1LowCheck, y1LowCheck, x1HighCheck, y1HighCheck, x2LowCheck, y2LowCheck, x2HighCheck, y2HighCheck);
+
+            // If all the checks are true, the appropriate button is used for input.
+            if (x2LowCheck == 1) {
+              if (y2LowCheck == 1) {
+                if (x2HighCheck == 1) {
+                  if (y2HighCheck == 1) {
+                    if (x1LowCheck == 1) {
+                      if (y1LowCheck == 1) {
+                        if (x1HighCheck == 1) {
+                          if (y1HighCheck == 1) {
+                            // historyWindow is out, the button click is '43' for the scroll button.
+                            if (historyCheck == 0) {
+                              // Indicates the scroll button was pressed for eventCode 6 to rewrite the coordinates.
+                              scrollButtonRelease = 1;
+                              //printf("43\n");
+                              // Changes the scroll button color to hover.
+                              scrollButtonPolyfill[8] = gcID.one;
+                              scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+                            }
+                            // 'j' is the history/keyboard button.
+                            //j = 43;
+                            //printf("button '  %d  '\n", j);
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            // 'j' is not a button.
+            if (x2LowCheck == 0) {
+              j = 0;
+            }
+            if (y2LowCheck == 0) {
+              j = 0;
+            }
+            if (x2HighCheck == 0) {
+              j = 0;
+            }
+            if (y2HighCheck == 0) {
+              j = 0;
+            }
+            if (x1LowCheck == 0) {
+              j = 0;
+            }
+            if (y1LowCheck == 0) {
+              j = 0;
+            }
+            if (x1HighCheck == 0) {
+              j = 0;
+            }
+            if (y1HighCheck == 0) {
+              j = 0;
+            }
+          } // Closes 'if j == 0' check for 'j == 43' scroll button.
+        }      // Closes the (button == 1)
 
         ///////////////////////////
         // Scroll wheel changes the height and y coordinate.
         // There's another above when the history button is clicked and two below
         // for eventCode == 6 hover and the first 'n' depending on window height 'write()' to the window.
         else if (button == 4 || button == 5) {
+//        if (button == 4 || button == 5) {
           // 'write()' the 'charKeyInputAnswer[i]' in the history window.
           if (historyCheck == 0) {
             // Clear the previous 'historyWindow' contents and 'write()'
@@ -6808,6 +7451,22 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
             historyWindow[19] = buttonBorder[4][19];
             historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+
+            // Scroll wheel track.
+          //todo overflow
+// There is a 'write()' above and below the scroll wheel.
+            scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
+            scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+
+            scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+            scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+
+            scrollBackgroundPolyfill[16] = 10;
+            scrollBackgroundPolyfill[17] = 0;
+
+            scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+            scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+            scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
 
             // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
             i = 0;
@@ -6999,7 +7658,17 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               // Space incrementer.
               j = j + 10;
             }
-          }
+          } // Closes the 'historyCheck == 0'
+          // 'write()' border after/over the scroll wheel. Otherwise the wheel blocks the border.
+          historyWindowBorder[12] = 0;
+          historyWindowBorder[13] = 0;
+          historyWindowBorder[14] = buttonBorder[8][14];
+          historyWindowBorder[15] = buttonBorder[8][15];
+          historyWindowBorder[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+          historyWindowBorder[17] = buttonBorder[4][17];
+          historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+          historyWindowBorder[19] = buttonBorder[4][19];
+          historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
         }   // Closes the 'if (button == 4 || button == 5)'
         j = 0;
       }          // 'if'       event code 4 else close
@@ -7011,10 +7680,341 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
 
 
-      // This is the mouse has moved outside the window 'eventCode'.
+      // This is the mouse button is released 'eventCode'.
         // 'charSkip' is '0' or the input window is full.
-/*      else if (eventCode == 5) {
+      else if (eventCode == 5) {
 
+        // 'write()' the regular scroll button color.
+        if (scrollButtonRelease == 1) {
+          scrollButtonRelease = 0;
+          scrollButtonPolyfill[8] = gcID.one + gcIDSix;
+          scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+          printf("not scroll wheel %d\n", scrollButtonRelease);
+        }
+
+        if (scrollBackground == 1) {
+          if (historyCheck == 0) {
+            // Clear the previous 'historyWindow' contents and 'write()'
+            // Redefine the 'clearArea' opcode 61 packet to the current specifications.
+            // XY coordinates.
+            clearArea[8] = historyWindow[12];
+            clearArea[9] = historyWindow[13];
+            clearArea[10] = historyWindow[14];
+            clearArea[11] = historyWindow[15];
+            // Width and height.
+            clearArea[12] = historyWindow[16];
+            clearArea[13] = historyWindow[17];
+            clearArea[14] = historyWindow[18];
+            clearArea[15] = historyWindow[19];
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+            // x, y
+            historyWindow[12] = 0;
+            historyWindow[13] = 0;
+            historyWindow[14] = buttonBorder[8][14];
+            historyWindow[15] = buttonBorder[8][15];
+            // width, height  + n to cover the borders.
+            historyWindow[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+            historyWindow[17] = buttonBorder[4][17];
+            historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
+            historyWindow[19] = buttonBorder[4][19];
+            historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+
+            // Scroll wheel track.
+          //todo overflow
+            scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
+            scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+
+  //          scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+    //        scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+
+            scrollBackgroundPolyfill[16] = 10;
+            scrollBackgroundPolyfill[17] = 0;
+
+  // todo
+  //printf("v %d t %d   k %d\n", visibleCalculations+1, totalCalculations, keyInputAnswerCharLength);
+
+     /*       if (visibleCalculations != 0) {
+              scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+              // Rectangle above the scroll wheel.
+              scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+              scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+              scrollBackgroundPolyfill[18] = scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14];
+            //todo overflow scrollBackgroundPolyfill[19] = ;
+              //scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+              // Rectangle below the scroll wheel
+              // Top of button y axis plus button height
+              if ( ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] ) > 255) {
+                scrollBackgroundPolyfill[14] = (scrollButtonPolyfill[14] + scrollButtonPolyfill[18]) - 255;
+                scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15] + 1;
+              }
+              else {
+                scrollBackgroundPolyfill[14] = scrollButtonPolyfill[14] + scrollButtonPolyfill[18];
+                scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15];
+              }
+              // Difference between bottom y axis of window and bottom y of the button
+              scrollBackgroundPolyfill[18] = historyWindow[14] + historyWindow[18] - ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] );
+            //todo overflow scrollBackgroundPolyfill[19] = ;
+              scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+              //scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+   */
+          //  }
+    //        else {
+              scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+              scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+              scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+              scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+              scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+              scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+       //     }
+
+            // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
+            i = 0;
+            //printf("not 0? %d  \n", keyInputAnswerCharLength);
+            // When the amount of expressions exceed the vertical window.
+            // Increments 'i' using length from 'keyInputAnswerLength[]' via 'm'.
+            // The scroll up or down functionality is repeated in 'eventCode == 4' on
+            // button press '4' or '5' indicating input from the scroll wheel.
+            if (keyInputAnswerCharLength != 0) {
+              // 'scrollM' tracks the number of increasing starting 'm' to increment the starting length 'i'.
+              m = scrollM;
+              previousNewM = m-1;
+              // Calculates the increased starting 'i'.
+              while (previousNewM >= 0) {
+                //printf("  i %d  len %d  m %d    %c\n", i, keyInputAnswerLength[m], m, charKeyInputAnswer[i]);
+                i = (i + keyInputAnswerLength[previousNewM]);
+                previousNewM--;
+              }
+            }
+            else {
+              i = 0;
+              m = 0;
+            }
+
+            //printf("i %d  total len %d\n", i, charKeyInputAnswerLength);
+
+            // todo xy overflow
+            // Decrease scroll button size every 'n' 'scrollM'
+            // Button height and y coordinate is based on number of calculations over the window
+          // doesnt totally work unless convert to int and divide or use powers of two
+          // maximum calculations: 51
+            scrollButtonHeight = (historyWindow[18] / ( totalCalculations - visibleCalculations));
+            scrollButtonPolyfill[12] = historyWindow[12] + historyWindow[16] - 10;
+            scrollButtonPolyfill[13] = historyWindow[13];
+            //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
+  //        if (visibleCalculations != 0) {
+  //        if (totalCalculations > visibleCalculations) {
+            if (historyWindow[14] + ( scrollButtonHeight * scrollM ) > 255) {
+              scrollButtonPolyfill[14] = (historyWindow[14] + ( scrollButtonHeight * scrollM )) - 255;
+              scrollButtonPolyfill[15] = historyWindow[15] + 1;
+            }
+            else {
+              scrollButtonPolyfill[14] = historyWindow[14] + ( scrollButtonHeight * scrollM );
+              scrollButtonPolyfill[15] = historyWindow[15];
+            }
+            //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
+            scrollButtonPolyfill[16] = 10;
+            scrollButtonPolyfill[17] = 0;
+            scrollButtonPolyfill[18] = scrollButtonHeight;
+            scrollButtonPolyfill[19] = 0;
+            scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+  //        }
+  //        }
+
+            // Drag scroll wheel along the background rectangle 'scrollBackgroundPolyfill'.
+            // From 'eventCode 4' when the scroll button has been clicked.
+            if (scrollButtonRelease == 1) {
+              scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+              // Change vertical position with 'scrollM' when the current 'eventCode 6' y coordinates
+              // are larger or smaller than the button's height +- 1/2 the size of the button.
+
+              // Number of inputs has exceeded the screensize.
+              if (keyInputAnswerCharLength != 0) {
+                // Stops decreasing 'scrollM'.
+                if (scrollM > 0) {
+               // todo overflow
+                  if (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2) < 0) {
+                    eventCodeSixScroll14 = (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2)) + 255;
+                    eventCodeSixScroll15 = scrollButtonPolyfill[15] - 1;
+                  }
+                  else {
+                    eventCodeSixScroll14 = scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2);
+                    eventCodeSixScroll15 = scrollButtonPolyfill[15];
+                  }
+                // todo overflow
+                  // Moves the scroll button up when the mouse's y coordinates are less than the button's y coordinates - 1/2 the size.
+                  if (responseWindowInput[27] < eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] < eventCodeSixScroll14 )  ) {
+                    scrollM--;
+                  }
+                }
+                // Stops increasing 'scrollM' before the difference between 'totalCalculations' and 'visibleCalculations' is reached.
+                if (scrollM < ((totalCalculations - 1) - visibleCalculations)) {
+              //todo overflow
+                  if ( (scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2) ) ) > 255) {
+                    eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2)) - 255;
+                    eventCodeSixScroll15 = scrollButtonPolyfill[15] + 1;
+                  }
+                  else {
+                    eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2));
+                    eventCodeSixScroll15 = scrollButtonPolyfill[15];
+                  }
+                // todo overflow
+                  // Increases 'scrollM' and moves the button down when the mouse's coordinates exceed the bottom of the button + 1/2 the size.
+                  if (responseWindowInput[27] > eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] > eventCodeSixScroll14 ) ) {
+                    scrollM++;
+                  }
+                }
+              }
+            } // closes if 'scrollButtonRelease'
+
+            // Initial 'y' coordinate. Incremented after every arithmatic in the loop.
+            // Overflow for the initial y coordinate
+            if ((historyWindow[14] + 20 ) > 255) {
+              keyInputText[14] = ( historyWindow[14] + 20 ) - 255;
+              keyInputText[15] = historyWindow[15] + 1 ;
+            }
+            else {
+              keyInputText[14] = historyWindow[14] + 20;
+              keyInputText[15] = historyWindow[15];
+            }
+            // 'm' and 'n' are responsible for tracking current length and increasing y coordinate.
+            n = 1;
+            // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
+            //i = 0;
+            // Decreasing space between characters.
+            j = 10;
+            // Equation is 'historyWindow' right x coordinate minus the length of the char spacing.
+            k = (10 * keyInputAnswerLength[m]) + 25;
+            // 'write()' the history input/output arithmatic 'charKeyInputAnswer[]' in the 'historyWindow'.
+            while (i < charKeyInputAnswerLength) {
+              // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus 'j' for character spacing.
+              previousKeyInput12 = (historyWindow[12] + historyWindow[16] - k) + j;
+              //previousKeyInput12 = historyWindow[12] + j;
+              previousKeyInput13 = historyWindow[13] + historyWindow[17];
+
+              // Overflow for the decreasing x coordinate.
+              if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+                keyInputText[12] = previousKeyInput12 - 255;
+                keyInputText[13] = previousKeyInput13 + 1;
+              }
+              else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
+                keyInputText[12] = previousKeyInput12;
+                keyInputText[13] = previousKeyInput13;
+              }
+              else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
+                keyInputText[12] = previousKeyInput12 + 255;
+                keyInputText[13] = previousKeyInput13 - 1;
+              }
+              else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
+                keyInputText[12] = previousKeyInput12 + 510;
+                keyInputText[13] = previousKeyInput13 - 2;
+              }
+              else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
+                keyInputText[12] = previousKeyInput12 + 765;
+                keyInputText[13] = previousKeyInput13 - 3;
+              }
+              else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
+                keyInputText[12] = previousKeyInput12 + 1020;
+                keyInputText[13] = previousKeyInput13 - 4;
+              }
+              else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
+                keyInputText[12] = previousKeyInput12 + 1275;
+                keyInputText[13] = previousKeyInput13 - 5;
+              }
+              else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
+                keyInputText[12] = previousKeyInput12 + 1530;
+                keyInputText[13] = previousKeyInput13 - 6;
+              }
+              else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
+                keyInputText[12] = previousKeyInput12 + 1785;
+                keyInputText[13] = previousKeyInput13 - 7;
+              }
+              else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
+                keyInputText[12] = previousKeyInput12 + 2040;
+                keyInputText[13] = previousKeyInput13 - 8;
+              }
+              else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
+                keyInputText[12] = previousKeyInput12 + 2295;
+                keyInputText[13] = previousKeyInput13 - 9;
+              }
+              // 'write()' if the text coordinate is greater than the left most text window boundary.
+              // Left most text window boundary.
+              if ( (keyInputText[13] > historyWindow[13]) || (keyInputText[13] == historyWindow[13] && keyInputText[12] >= historyWindow[12]) ) {
+                //printf("text %d %d  x coord %d %d\n", keyInputText[14], keyInputText[15], (historyWindow[14] + historyWindow[18]) - 255, 1);
+                //printf("y lim %d %d\n", historyWindow[14] + historyWindow[18] - 255, keyInputText[15]);
+                //printf("2nd lim %d %d\n", ((historyWindow[14] + historyWindow[18]) - 20) - 255, keyInputText[15] );
+                if ( (keyInputText[15] < 1) || (keyInputText[15] == 1 && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 255))) {
+                  // Vertical coordinate limit.
+                  // The text string.
+                  keyInputText[18] = charKeyInputAnswer[i];
+                  //printf("%d %c  x %d\n", i, charKeyInputAnswer[i]);
+                  keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+                }
+              }
+              else {
+                //printf("  charSkip\n");
+                // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
+                //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
+              //charSkip = 0;
+              }
+              // Increases the y coordinate when the current expression's length 'n' equals
+              // that expression's length previously recorded on input with 'keyInputAnswerLength[m]'.
+              // 'm' is increased and 'n' is reset as '0'. Space 'j' is also reset to '0'.
+              //       m   0  1  2  3  4
+              // '...l[m]' 5  7  6  ....
+              //       n   5  7  6  ....
+              if ( n == keyInputAnswerLength[m] ) {
+                m++;
+                // 'm' is ordered '1-n' height of the window. 'historyWindow' shifts text upward when
+                // 'scrollM' is greater than 0 and the difference 'm - scrollM' retains the vertical spacing.
+                if (scrollM > 0) {
+                  if ((historyWindow[14] + 20 + ((m - scrollM) * 20) ) > 255) {
+                    keyInputText[14] = ( historyWindow[14] + 20 + ((m - scrollM) * 20) ) - 255;
+                    keyInputText[15] = historyWindow[15] + 1 ;
+                  }
+                  else {
+                    keyInputText[14] = historyWindow[14] + 20 + ((m - scrollM) * 20);
+                    keyInputText[15] = historyWindow[15];
+                  }
+                }
+                else {
+                  if ((historyWindow[14] + 20 + (m * 20) ) > 255) {
+                    keyInputText[14] = ( historyWindow[14] + 20 + (m * 20) ) - 255;
+                    keyInputText[15] = historyWindow[15] + 1 ;
+                  }
+                  else {
+                    keyInputText[14] = historyWindow[14] + 20 + (m * 20);
+                    keyInputText[15] = historyWindow[15];
+                  }
+                }
+                // char spacing '10' * the length of the next expression.
+                k = (10 * keyInputAnswerLength[m]) + 25;
+                j = 0;
+                n = 0;
+              }
+              // Length of the current arithmatic (starts at '1').
+              n++;
+              // Entire historical char[].
+              i++;
+              // Space incrementer.
+              j = j + 10;
+            }
+            historyWindowBorder[12] = 0;
+            historyWindowBorder[13] = 0;
+            historyWindowBorder[14] = buttonBorder[8][14];
+            historyWindowBorder[15] = buttonBorder[8][15];
+            historyWindowBorder[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+            historyWindowBorder[17] = buttonBorder[4][17];
+            historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+            historyWindowBorder[19] = buttonBorder[4][19];
+            historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+
+          }  // Closes 'historyCheck == 0'
+        }    // Closes 'scrollBackground == 1'
+
+
+/*
         printf("    j %d  input:%c  charSkip: %d\n", j, keyInput, charSkip);
 
         // Removes one or all of the characters.
@@ -7026,8 +8026,8 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
         if (charSkip == 0) {
           continue;
         }
-      }
 */
+      } // Closes 'eventCode == 5'
 
 
 
@@ -7245,6 +8245,19 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           j = 0;
         }
 
+        // These 'j' are not counted as a button if the historyWindow is out.
+        if (historyCheck == 0) {
+          if (j == 5 || j == 6 || j == 7) { // 8, 9, 10
+            j = 0;
+          }
+          else if (j == 9 || j == 10 || j == 11) { // 4, 5, 6
+            j = 0;
+          }
+          else if (j == 13 || j == 14 || j == 15) { // 1, 2, 3
+            j = 0;
+          }
+        }
+
         // Check for history/keyboard button
         if (j == 0) {
           x1LowCheck = 0;
@@ -7431,6 +8444,25 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               subsetButtonPolyfill[17] = buttonPolyfill[k][17];
               subsetButtonPolyfill[18] = buttonPolyfill[k][18];
               subsetButtonPolyfill[19] = buttonPolyfill[k][19];
+              subsetButtonBorder[12] = buttonPolyfill[k][12];
+              subsetButtonBorder[13] = buttonPolyfill[k][13];
+              subsetButtonBorder[14] = buttonPolyfill[k][14];
+              subsetButtonBorder[15] = buttonPolyfill[k][15];
+              subsetButtonBorder[16] = buttonPolyfill[k][16];
+              subsetButtonBorder[17] = buttonPolyfill[k][17];
+              subsetButtonBorder[18] = buttonPolyfill[k][18];
+              subsetButtonBorder[19] = buttonPolyfill[k][19];
+
+              if (historyCheck == 0) {
+                // Skips the iteration if the historyWindow is out
+                // 8, 9, 10 // 4, 5, 6 // 1, 2, 3
+                if (k == 5 || k == 6 || k == 7 || k == 9 || k == 10 || k == 11 || k == 13 || k == 14 || k == 15) {
+                  k++;
+                  i++;
+                  continue;
+                }
+              }
+
               buttonPolyfillWrite = write(sock, subsetButtonPolyfill, sizeof(subsetButtonPolyfill));
               borderRectangleWrite = write(sock, subsetButtonBorder, sizeof(subsetButtonBorder));
               // 'write()' text for buttons with multiple characters. <- change this when 'screenCheckOne == 1'.
@@ -7516,6 +8548,15 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             subsetButtonPolyfill[17] = buttonPolyfill[j][17];
             subsetButtonPolyfill[18] = buttonPolyfill[j][18];
             subsetButtonPolyfill[19] = buttonPolyfill[j][19];
+            subsetButtonBorder[12] = buttonPolyfill[j][12];
+            subsetButtonBorder[13] = buttonPolyfill[j][13];
+            subsetButtonBorder[14] = buttonPolyfill[j][14];
+            subsetButtonBorder[15] = buttonPolyfill[j][15];
+            subsetButtonBorder[16] = buttonPolyfill[j][16];
+            subsetButtonBorder[17] = buttonPolyfill[j][17];
+            subsetButtonBorder[18] = buttonPolyfill[j][18];
+            subsetButtonBorder[19] = buttonPolyfill[j][19];
+
             buttonPolyfillWrite = write(sock, subsetButtonPolyfill, sizeof(subsetButtonPolyfill));
             borderRectangleWrite = write(sock, subsetButtonBorder, sizeof(subsetButtonBorder));
             // 'write()' text for buttons with multiple characters.
@@ -8612,6 +9653,61 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           historyWindow[19] = buttonBorder[4][19];
           historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
 
+          // Scroll wheel track.
+        //todo overflow
+          scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
+          scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+
+//          scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+  //        scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+
+          scrollBackgroundPolyfill[16] = 10;
+          scrollBackgroundPolyfill[17] = 0;
+
+// todo
+//printf("v %d t %d   k %d\n", visibleCalculations+1, totalCalculations, keyInputAnswerCharLength);
+
+   /*       if (visibleCalculations != 0) {
+            scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+            // Rectangle above the scroll wheel.
+            scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+            scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+            scrollBackgroundPolyfill[18] = scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14];
+          //todo overflow scrollBackgroundPolyfill[19] = ;
+            //scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+            // Rectangle below the scroll wheel
+            // Top of button y axis plus button height
+            if ( ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] ) > 255) {
+              scrollBackgroundPolyfill[14] = (scrollButtonPolyfill[14] + scrollButtonPolyfill[18]) - 255;
+              scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15] + 1;
+            }
+            else {
+              scrollBackgroundPolyfill[14] = scrollButtonPolyfill[14] + scrollButtonPolyfill[18];
+              scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15];
+            }
+            // Difference between bottom y axis of window and bottom y of the button
+            scrollBackgroundPolyfill[18] = historyWindow[14] + historyWindow[18] - ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] );
+          //todo overflow scrollBackgroundPolyfill[19] = ;
+            scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+            //scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+ */
+        //  }
+  //        else {
+            scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+            scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+            scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+            scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+            scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+            scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+     //     }
+
+
+
+
+
+
           // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
           i = 0;
           //printf("not 0? %d  \n", keyInputAnswerCharLength);
@@ -8640,30 +9736,76 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           // todo xy overflow
           // Decrease scroll button size every 'n' 'scrollM'
           // Button height and y coordinate is based on number of calculations over the window
-      // doesnt totally work unless convert to int and divide or use powers of two
-      // maximum calculations: 51
+        // doesnt totally work unless convert to int and divide or use powers of two
+        // maximum calculations: 51
           scrollButtonHeight = (historyWindow[18] / ( totalCalculations - visibleCalculations));
           scrollButtonPolyfill[12] = historyWindow[12] + historyWindow[16] - 10;
           scrollButtonPolyfill[13] = historyWindow[13];
           //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
-//          if (visibleCalculations != 0) {
-  //          if (totalCalculations > visibleCalculations) {
-              if (historyWindow[14] + ( scrollButtonHeight * scrollM ) > 255) {
-                scrollButtonPolyfill[14] = (historyWindow[14] + ( scrollButtonHeight * scrollM )) - 255;
-                scrollButtonPolyfill[15] = historyWindow[15] + 1;
+//        if (visibleCalculations != 0) {
+//        if (totalCalculations > visibleCalculations) {
+          if (historyWindow[14] + ( scrollButtonHeight * scrollM ) > 255) {
+            scrollButtonPolyfill[14] = (historyWindow[14] + ( scrollButtonHeight * scrollM )) - 255;
+            scrollButtonPolyfill[15] = historyWindow[15] + 1;
+          }
+          else {
+            scrollButtonPolyfill[14] = historyWindow[14] + ( scrollButtonHeight * scrollM );
+            scrollButtonPolyfill[15] = historyWindow[15];
+          }
+          //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
+          scrollButtonPolyfill[16] = 10;
+          scrollButtonPolyfill[17] = 0;
+          scrollButtonPolyfill[18] = scrollButtonHeight;
+          scrollButtonPolyfill[19] = 0;
+          scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+//        }
+//        }
+
+          // Drag scroll wheel along the background rectangle 'scrollBackgroundPolyfill'.
+          // From 'eventCode 4' when the scroll button has been clicked.
+          if (scrollButtonRelease == 1) {
+            scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+            // Change vertical position with 'scrollM' when the current 'eventCode 6' y coordinates
+            // are larger or smaller than the button's height +- 1/2 the size of the button.
+
+            // Number of inputs has exceeded the screensize.
+            if (keyInputAnswerCharLength != 0) {
+              // Stops decreasing 'scrollM'.
+              if (scrollM > 0) {
+             // todo overflow
+                if (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2) < 0) {
+                  eventCodeSixScroll14 = (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2)) + 255;
+                  eventCodeSixScroll15 = scrollButtonPolyfill[15] - 1;
+                }
+                else {
+                  eventCodeSixScroll14 = scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2);
+                  eventCodeSixScroll15 = scrollButtonPolyfill[15];
+                }
+              // todo overflow
+                // Moves the scroll button up when the mouse's y coordinates are less than the button's y coordinates - 1/2 the size.
+                if (responseWindowInput[27] < eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] < eventCodeSixScroll14 )  ) {
+                  scrollM--;
+                }
               }
-              else {
-                scrollButtonPolyfill[14] = historyWindow[14] + ( scrollButtonHeight * scrollM );
-                scrollButtonPolyfill[15] = historyWindow[15];
+              // Stops increasing 'scrollM' before the difference between 'totalCalculations' and 'visibleCalculations' is reached.
+              if (scrollM < ((totalCalculations - 1) - visibleCalculations)) {
+            //todo overflow
+                if ( (scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2) ) ) > 255) {
+                  eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2)) - 255;
+                  eventCodeSixScroll15 = scrollButtonPolyfill[15] + 1;
+                }
+                else {
+                  eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2));
+                  eventCodeSixScroll15 = scrollButtonPolyfill[15];
+                }
+              // todo overflow
+                // Increases 'scrollM' and moves the button down when the mouse's coordinates exceed the bottom of the button + 1/2 the size.
+                if (responseWindowInput[27] > eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] > eventCodeSixScroll14 ) ) {
+                  scrollM++;
+                }
               }
-              //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
-              scrollButtonPolyfill[16] = 10;
-              scrollButtonPolyfill[17] = 0;
-              scrollButtonPolyfill[18] = scrollButtonHeight;
-              scrollButtonPolyfill[19] = 0;
-              scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
-    //        }
-      //    }
+            }
+          } // closes if 'scrollButtonRelease'
 
           // Initial 'y' coordinate. Incremented after every arithmatic in the loop.
           // Overflow for the initial y coordinate
@@ -8797,6 +9939,15 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             // Space incrementer.
             j = j + 10;
           }
+          historyWindowBorder[12] = 0;
+          historyWindowBorder[13] = 0;
+          historyWindowBorder[14] = buttonBorder[8][14];
+          historyWindowBorder[15] = buttonBorder[8][15];
+          historyWindowBorder[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+          historyWindowBorder[17] = buttonBorder[4][17];
+          historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+          historyWindowBorder[19] = buttonBorder[4][19];
+          historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
         }  // Closes the 'historyCheck == 0'
         j = 0;
       }          // 'if'       event code 6 else close
@@ -9101,6 +10252,8 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           if (historyCheck == 0) {
 
 
+
+
             // Clear the previous 'historyWindow' contents and 'write()'
             // Redefine the 'clearArea' opcode 61 packet to the current specifications.
             // XY coordinates.
@@ -9125,6 +10278,21 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
             historyWindow[19] = buttonBorder[4][19];
             historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+
+            // Scroll wheel track.
+          //todo overflow
+            scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
+            scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+            scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+            scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+
+            scrollBackgroundPolyfill[16] = 10;
+            scrollBackgroundPolyfill[17] = 0;
+            scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+            scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+            scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+
             // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
             i = 0;
             //printf("not 0? %d  \n", keyInputAnswerCharLength);
@@ -9149,7 +10317,6 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               m = 0;
             }
             //printf("i %d  total len %d\n", i, charKeyInputAnswerLength);
-
 
 
 /*
@@ -9346,7 +10513,6 @@ printf("scrollButtonHeight %d = (ht %d / (%d - %d))\n", scrollButtonHeight, hist
         // doesnt totally work unless convert to int and divide or use powers of two
         // maximum calculations: 51
             scrollButtonHeight = (historyWindow[18] / (totalCalculations - visibleCalculations));
-
             scrollButtonPolyfill[12] = historyWindow[12] + historyWindow[16] - 10;
             scrollButtonPolyfill[13] = historyWindow[13];
             //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
@@ -9368,9 +10534,15 @@ printf("scrollButtonHeight %d = (ht %d / (%d - %d))\n", scrollButtonHeight, hist
                 scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
               }
             }
-
-
-
+            historyWindowBorder[12] = 0;
+            historyWindowBorder[13] = 0;
+            historyWindowBorder[14] = buttonBorder[8][14];
+            historyWindowBorder[15] = buttonBorder[8][15];
+            historyWindowBorder[16] = (buttonBorder[4][16] * 4) + 20 + 2;
+            historyWindowBorder[17] = buttonBorder[4][17];
+            historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
+            historyWindowBorder[19] = buttonBorder[4][19];
+            historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
           } // Closes the 'if (historyCheck == 0)'
           //
 
