@@ -415,7 +415,7 @@ gcc main.c binaryFunctions.c arithmatic.c userInput.c -o binary && ./binary
 
 - Screensize 0.)
 
-![Screensize zero](./ScreenSizeZero.png)
+![Screensize zero](./ScreenSizeZero.gif)
 
 - Screensize 1.)
 
