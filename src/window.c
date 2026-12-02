@@ -6934,15 +6934,6 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
             }  // Closes the 'historyCheck == 1'
           }    // Closes the 'j' == 42
 
-
-
-
-
-
-
-
-
-
           // Check for the 'scrollBackgroundPolyfill' button click.
           // Changes the color to hover and increases or decreases the 'scrollM' integer that
           // controls the vertical scroll wheel y axis coordinate.
@@ -7008,6 +6999,8 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                 }
               }
             // todo overflow does not account for [15] + [19]
+              // High y coordinate above the scroll wheel for the background rectangle.
+              // Low y coordinate for the button plus the difference between the button's y coordinate and the background's low y coordinate.
               scrollButtonHeightY1 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14]);
               scrollButtonHeightY2 = scrollButtonPolyfill[15];
               //printf("yy %d %d\n", scrollButtonHeightY1, scrollButtonHeightY2);
@@ -7059,7 +7052,13 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                                 scrollBackground = 1;
                                 //printf("rectangle track\n");
                                 // Changes the scroll background color to hover.
-                                scrollBackgroundPolyfill[8] = gcID.one;
+                                if (scrollM > 0) {
+                                  scrollBackgroundPolyfill[8] = gcID.one;
+                                  scrollM--;
+                                }
+                                else {
+                                  scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+                                }
                                 // Above the scroll wheel.
                                 scrollBackgroundPolyfill[18] = scrollButtonPolyfill[14] - scrollBackgroundPolyfill[14];
                               //todo overflow scrollBackgroundPolyfill[19] = ;
@@ -7070,7 +7069,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                                 //scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
                                 // history window border 'write()' otherwise the scroll background covers the top.
                                 //historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
-                                scrollM--;
+                                //scrollM--;
                               }
                               // 'j' is the history/keyboard button.
                               //j = 44;
@@ -7140,7 +7139,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                 }
               }
             // todo overflow does not account for [15] + [19]
-
+              // y limit is the height of the window.
               scrollButtonHeightY1 = historyWindow[14] + historyWindow[18];
               scrollButtonHeightY2 = historyWindow[14];
               //printf("yy %d %d\n", scrollButtonHeightY1, scrollButtonHeightY2);
@@ -7191,7 +7190,13 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                                 // Indicates the scroll background was pressed for eventCode 5 to rewrite the color.
                                 scrollBackground = 1;
                                 //printf("rectangle track\n");
-                                scrollBackgroundPolyfill[8] = gcID.one;
+                                if (scrollM < ((totalCalculations - 1) - visibleCalculations) ) {
+                                  scrollBackgroundPolyfill[8] = gcID.one;
+                                  scrollM++;
+                                }
+                                else {
+                                  scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
+                                }
                               // todo overflow
                                 // top of button y axis plus button height
                                 if ( ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] ) > 255) {
@@ -7202,7 +7207,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                                   scrollBackgroundPolyfill[14] = scrollButtonPolyfill[14] + scrollButtonPolyfill[18];
                                   scrollBackgroundPolyfill[15] = scrollButtonPolyfill[15];
                                 }
-                                // Difference between bottom y axis of window and bottom y of the button
+                                // Height is the ifference between bottom y axis of window and bottom y of the button.
                                 scrollBackgroundPolyfill[18] = historyWindow[14] + historyWindow[18] - ( scrollButtonPolyfill[14] + scrollButtonPolyfill[18] );
                               //todo overflow scrollBackgroundPolyfill[19] = ;
                                 scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
@@ -7212,7 +7217,6 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
                                 //scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
                                 // history window border 'write()' otherwise the scroll background covers the top.
                                 //historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
-                                scrollM++;
                               }
                               // 'j' is the history/keyboard button.
                               //j = 44;
@@ -7250,39 +7254,11 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
               if (y1HighCheck == 0) {
                 j = 0;
               }
-
-
-
-
-
-
             } // Closes 'historyCheck == 0'
           }   // Closes 'if j == 0' check for 'j == 44' scroll background.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ///////////////////////////////
 ///////////////////////////////
-
-
 
           // Check for the scroll button
           if (j == 0) {
@@ -7424,7 +7400,6 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
         // There's another above when the history button is clicked and two below
         // for eventCode == 6 hover and the first 'n' depending on window height 'write()' to the window.
         else if (button == 4 || button == 5) {
-//        if (button == 4 || button == 5) {
           // 'write()' the 'charKeyInputAnswer[i]' in the history window.
           if (historyCheck == 0) {
             // Clear the previous 'historyWindow' contents and 'write()'
@@ -7454,16 +7429,13 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
             // Scroll wheel track.
           //todo overflow
-// There is a 'write()' above and below the scroll wheel.
+            // There is a 'write()' above and below the scroll wheel.
             scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
             scrollBackgroundPolyfill[13] = historyWindowBorder[13];
-
             scrollBackgroundPolyfill[14] = historyWindowBorder[14];
             scrollBackgroundPolyfill[15] = historyWindowBorder[15];
-
             scrollBackgroundPolyfill[16] = 10;
             scrollBackgroundPolyfill[17] = 0;
-
             scrollBackgroundPolyfill[18] = historyWindowBorder[18];
             scrollBackgroundPolyfill[19] = historyWindowBorder[19];
             scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
@@ -7677,10 +7649,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
 
 
-
-
-
-      // This is the mouse button is released 'eventCode'.
+      // This is when the mouse button is released 'eventCode'.
         // 'charSkip' is '0' or the input window is full.
       else if (eventCode == 5) {
 
@@ -7692,6 +7661,8 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
           printf("not scroll wheel %d\n", scrollButtonRelease);
         }
 
+        // 'write()' the history window and text with new y coordinate position from clicking the
+        // scroll window rectangle via 'scrollM'.
         if (scrollBackground == 1) {
           if (historyCheck == 0) {
             // Clear the previous 'historyWindow' contents and 'write()'
