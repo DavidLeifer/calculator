@@ -2,23 +2,17 @@
 
 todo
 
+- 'write()' historical expression in text input window.
+
 - clear history button in window
+  - clear history button 'c'
 
-
+- the y coordinate overflow and the screenSize change
+  - copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0)
+  - 'screenSizeOne' -> drop down info window
 
 - minor todo - extract text from .log <- useful for restarting application.
 
-- the y coordinate overflow and the screenSize change
-
-- copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0)
-
-- click previous expression as a button to arithmatic more numbers
-
-- clear history button 'c'
-
-- click number button to return to regular screen and history button orientation
-
-- 'screenSizeOne' -> drop down info window
 
 - FOIL
 
@@ -55,6 +49,10 @@ if (previousKeyStart == 1) {
 
 -  eventCode == 4 and 6 the screenSizeOne button rectangle has to be the the same size as the buttons 'write()'
 -    also hover on the historyButton is still on when the window is out.
+
+- 20261130 - To keep the history window open after clicking a previous expression, add a
+-            'write()' for the window otherwise the text disappears. The current workflow
+-            closes the window and 'write()' to the text input window.
 
 First 'charKeyInput' is now 255 * sizeof()
 used to get resized several times without calloc() when removing characters but are commented out.
