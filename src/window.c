@@ -5855,22 +5855,25 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
 
 
-printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
 
 
 
           // Button coordinates to 'write()' the user's clicked expression from the 'historyWindow'.
           // 'eventCode == 4'
+
+// 2 4, 6, 8 history window text disappears
+
           if (j == 0 && historyCheck == 0) {
+
             // If the number of inputs do not fit on the screen, 'scrollM' is incremented and
             // used to calculate the start button 'j' and end button 'amountHistoryButtons'.
-            amountHistoryButtons = totalCalculations;
+            amountHistoryButtons = totalCalculations + 1;
             // Holds the square coordinates.
             char historyNumberButtons[amountHistoryButtons][8];
-            amountHistoryButtons++;
+            historyJ = 0;
             // Starting button 'j' used with 'amountHistoryButtons'.
             j = 1 + scrollM;
-            // The check values for the first button.
+          // The check values for the first button.
             x1LowCheck = 0;
             y1LowCheck = 0;
             x1HighCheck = 0;
@@ -5879,6 +5882,8 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
             y2LowCheck = 0;
             x2HighCheck = 0;
             y2HighCheck = 0;
+
+//printf("start j %d amountHistoryButton %d\n", j, amountHistoryButtons);
 
             while (j < amountHistoryButtons) {
               // The check values are reset to '0' each iteration.
@@ -5890,84 +5895,88 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               y2LowCheck = 0;
               x2HighCheck = 0;
               y2HighCheck = 0;
+
+//
+
               // Left x coordinate and width is not uniform and only the last
               //                  previous (from array 0 -...n) x coordinate is retained.
               // Current expression starts as the first visible expression.
               historyM = j - 1;
+              //historyM = j;
               //printf("j %d  scrollM  %d  historyM %d    amount %d\n", j, scrollM, historyM, amountHistoryButtons);
               k = (10 * keyInputAnswerLength[historyM]) + 20;
-              //printf("  %d expression %d k %d   len %d\n", j, historyM, k, keyInputAnswerLength[historyM]);
+              //printf("historyM %d  scrollM %d    k %d len %d\n", historyM, scrollM, k, keyInputAnswerLength[historyM]);
               // 'historyM' is ordered '0-n' height of the window.
               // Determines 'y1y2Low' and 'y1y2High'.
             // todo overflow
-              if ((historyWindow[14] + 5 + (j * 20) ) > 255) {
-                historyNumberButtons[j][3] = ( historyWindow[14] + 5 + (j * 20) ) - 255;
-                historyNumberButtons[j][7] = historyWindow[15] + 1 ;
+              if ((historyWindow[14] + 5 + ((j - scrollM) * 20) ) > 255) {
+                historyNumberButtons[historyJ][3] = ( historyWindow[14] + 5 + ((j - scrollM) * 20) ) - 255;
+                historyNumberButtons[historyJ][7] = historyWindow[15] + 1;
               }
               else {
-                historyNumberButtons[j][3] = historyWindow[14] + 5 + j * 20;
-                historyNumberButtons[j][7] = historyWindow[15];
+                historyNumberButtons[historyJ][3] = historyWindow[14] + 5 + (j - scrollM) * 20;
+                historyNumberButtons[historyJ][7] = historyWindow[15];
               }
-              if ((historyWindow[14] - 10 + (j * 20) ) > 255) {
-                historyNumberButtons[j][1] = (historyWindow[14] - 10 + (j * 20) ) - 255;
-                historyNumberButtons[j][5] = historyWindow[15] + 1 ;
+              if ((historyWindow[14] - 10 + ((j - scrollM) * 20) ) > 255) {
+                historyNumberButtons[historyJ][1] = (historyWindow[14] - 10 + ((j - scrollM) * 20) ) - 255;
+                historyNumberButtons[historyJ][5] = historyWindow[15] + 1;
               }
               else {
-                historyNumberButtons[j][1] = historyWindow[14] - 10 + (j * 20);
-                historyNumberButtons[j][5] = historyWindow[15];
+                historyNumberButtons[historyJ][1] = historyWindow[14] - 10 + ((j - scrollM) * 20);
+                historyNumberButtons[historyJ][5] = historyWindow[15];
               }
 
               // 'historyNumberButtons' holds the coordinates in the same order as the 'x1LowCheck, y1LowCheck, ...n'
               // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus '10' for right edge spacing.
             // todo copy overflow
-              historyNumberButtons[j][0] = (historyWindow[12] + historyWindow[16]) - k;  // x1Low
-              historyNumberButtons[j][2] = (historyWindow[12] + historyWindow[16]) - 15; // x1High
-              historyNumberButtons[j][4] = historyWindow[13] + historyWindow[17];      // x2Low
-              historyNumberButtons[j][6] = historyWindow[13] + historyWindow[17];      // x2High
-              //printf("  x low     %d %d\n", historyNumberButtons[j][0], historyNumberButtons[j][4]);
-              //printf("    x high    %d %d\n", historyNumberButtons[j][2], historyNumberButtons[j][6]);
-              //printf("j %d\n", j);
-              //printf("  y low     %d %d\n", historyNumberButtons[j][1], historyNumberButtons[j][5]);
-              //printf("    y high    %d %d\n", historyNumberButtons[j][3], historyNumberButtons[j][7]);
+              historyNumberButtons[historyJ][0] = (historyWindow[12] + historyWindow[16]) - k;  // x1Low
+              historyNumberButtons[historyJ][2] = (historyWindow[12] + historyWindow[16]) - 15; // x1High
+              historyNumberButtons[historyJ][4] = historyWindow[13] + historyWindow[17];      // x2Low
+              historyNumberButtons[historyJ][6] = historyWindow[13] + historyWindow[17];      // x2High
+              //printf("  x low     %d %d\n", historyNumberButtons[historyJ][0], historyNumberButtons[historyJ][4]);
+              //printf("    x high    %d %d\n", historyNumberButtons[historyJ][2], historyNumberButtons[historyJ][6]);
+              //printf("historyJ %d\n", historyJ);
+              //printf("  y low     %d %d\n", historyNumberButtons[historyJ][1], historyNumberButtons[historyJ][5]);
+              //printf("    y high    %d %d\n", historyNumberButtons[historyJ][3], historyNumberButtons[historyJ][7]);
 
               // x2 low boundary
-              if (responseWindowInput[25] >= historyNumberButtons[j][4]) {
+              if (responseWindowInput[25] >= historyNumberButtons[historyJ][4]) {
                 x2LowCheck = 1;
-                if (responseWindowInput[25] == historyNumberButtons[j][4] && responseWindowInput[24] >= historyNumberButtons[j][0]) {
+                if (responseWindowInput[25] == historyNumberButtons[historyJ][4] && responseWindowInput[24] >= historyNumberButtons[historyJ][0]) {
                   x1LowCheck = 1;
                 }
-                else if (responseWindowInput[25] > historyNumberButtons[j][4]) {
+                else if (responseWindowInput[25] > historyNumberButtons[historyJ][4]) {
                   x1LowCheck = 1;
                 }
               }
               // 'y2' low is identical to the above explanation.
-              if (responseWindowInput[27] >= historyNumberButtons[j][5]) {
+              if (responseWindowInput[27] >= historyNumberButtons[historyJ][5]) {
                 y2LowCheck = 1;
-                if (responseWindowInput[27] == historyNumberButtons[j][5] && responseWindowInput[26] >= historyNumberButtons[j][1]) {
+                if (responseWindowInput[27] == historyNumberButtons[historyJ][5] && responseWindowInput[26] >= historyNumberButtons[historyJ][1]) {
                   y1LowCheck = 1;
                 }
-                else if (responseWindowInput[27] > historyNumberButtons[j][5]) {
+                else if (responseWindowInput[27] > historyNumberButtons[historyJ][5]) {
                   y1LowCheck = 1;
                 }
               }
               // 'x2' high border reverses the greater than '>' comparisions to less than '<' and follows the same logic.
               // x2 high
-              if (responseWindowInput[25] <= historyNumberButtons[j][6]) {
+              if (responseWindowInput[25] <= historyNumberButtons[historyJ][6]) {
                 x2HighCheck = 1;
-                if (responseWindowInput[25] == historyNumberButtons[j][6] && responseWindowInput[24] <= historyNumberButtons[j][2]) {
+                if (responseWindowInput[25] == historyNumberButtons[historyJ][6] && responseWindowInput[24] <= historyNumberButtons[historyJ][2]) {
                   x1HighCheck = 1;
                 }
-                else if (responseWindowInput[25] < historyNumberButtons[j][6]) {
+                else if (responseWindowInput[25] < historyNumberButtons[historyJ][6]) {
                   x1HighCheck = 1;
                 }
               }
               // y2 high
-              if (responseWindowInput[27] <= historyNumberButtons[j][7]) {
+              if (responseWindowInput[27] <= historyNumberButtons[historyJ][7]) {
                 y2HighCheck = 1;
-                if (responseWindowInput[27] == historyNumberButtons[j][7] && responseWindowInput[26] <= historyNumberButtons[j][3]) {
+                if (responseWindowInput[27] == historyNumberButtons[historyJ][7] && responseWindowInput[26] <= historyNumberButtons[historyJ][3]) {
                   y1HighCheck = 1;
                 }
-                else if (responseWindowInput[27] < historyNumberButtons[j][7]) {
+                else if (responseWindowInput[27] < historyNumberButtons[historyJ][7]) {
                   y1HighCheck = 1;
                 }
               }
@@ -5983,10 +5992,11 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                         if (y1LowCheck == 1) {
                           if (x1HighCheck == 1) {
                             if (y1HighCheck == 1) {
-                              // 'j' is the order of the buttons from left to right.
+                              // 'historyJ' is the order of the buttons from left to right.
                               // 'write()' updated text input window.
-                              //j = 45;
-                              historyJ = j;
+                                                                     //j = 45;
+                              //historyJ = j;
+                              //printf("historyJ check\n");
                               break;
                             }
                           }
@@ -5996,15 +6006,13 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                   }
                 }
               }
+              historyJ++;
               j++;
             }        // 'while'    end bracket for the XY coordinate check
 
-
-            j = 0;
             //printf("end    j %d < amt %d    expression %d\n", j, amountHistoryButtons, m);
 
-
-            // 'j' is not a button.
+            // 'historyJ' is not a button.
             if (x2LowCheck == 0) {
               historyJ = 0;
             }
@@ -6030,12 +6038,51 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               historyJ = 0;
             }
 
-            if (historyJ != 0) {
 
-  printf("historyJ %d\n", historyJ);
-  historyJ = 0;
-  /*
+            // 'j' is not a button.
+            if (x2LowCheck == 0) {
+              j = 0;
+            }
+            if (y2LowCheck == 0) {
+              j = 0;
+            }
+            if (x2HighCheck == 0) {
+              j = 0;
+            }
+            if (y2HighCheck == 0) {
+              j = 0;
+            }
+            if (x1LowCheck == 0) {
+              j = 0;
+            }
+            if (y1LowCheck == 0) {
+              j = 0;
+            }
+            if (x1HighCheck == 0) {
+              j = 0;
+            }
+            if (y1HighCheck == 0) {
+              j = 0;
+            }
 
+
+// y1 low and y2 low return 0
+
+printf("  %d %d %d %d\n", x2LowCheck, y2LowCheck, x2HighCheck, y2HighCheck);
+printf("    %d %d %d %d\n", x1LowCheck, y1LowCheck, x1HighCheck, y1HighCheck);
+// 'j' is button 1-8 i.e. click buton, returns 3rd from top
+// 'historyJ' counts j-1 for coordinate boundaries [historyJ][8]
+// 'historyM' determines x coordinate width fom the length char[]
+// 'scrollM' is 0 or more when the calculations exceed the window, i.e. 2+.
+//printf("j %d  historyJ %d  historyM %d    scrollM %d\n", j, historyJ, historyM, scrollM);
+historyJ = j;
+
+//            if (j != amountHistoryButtons) {
+//            if (historyJ != amountHistoryButtons) {
+            if (historyJ != amountHistoryButtons && historyJ != 0) {
+//          if (historyJ != amountHistoryButtons && historyCheck == 1) {
+//              printf("j %d  historyJ %d  historyM %d\n", j, historyJ, historyM);
+//              j = 0;
               // loop to 'write()' expression in the 'charKeyInputAnswer[]'
               // todo 'write()' textInput window
               i = 0;
@@ -6044,22 +6091,28 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               // keyInputAnswerLength[2] = '1+3=4' is characters '15 - 21'
               //                         First character      j = 15
               //                         Last  character      k = 21
-  printf("historyM %d\n", historyM);
 
+//printf("historyM %d\n", historyM);
 
+//printf("historyJ %d  historyM %d    scrollM %d\n", historyJ, historyM, scrollM);
+
+              historyJ = 0;
+
+// 'historyJ' is the starting length (instead of 'j').
 
               while (i < charKeyInputAnswerLength) {
-                if (i == historyM) {
+                if (i == j-1) {
                   break;
                 }
                 //printf("  j %d  i %d historyM %d\n", j, i, historyM);
-                j = j + keyInputAnswerLength[i];
+                historyJ = historyJ + keyInputAnswerLength[i];
                 i++;
               }
-              k = j + keyInputAnswerLength[historyM];
+// 'k' last character.
+              k = historyJ + keyInputAnswerLength[historyM];
+
               // Return the clicked expression from 'charKeyInputAnswer' (i.e. 15-21).
               // 'write()' in the text input window.
-
               // XY coordinates.
               clearArea[8] = textBorder[12];
               clearArea[9] = textBorder[13];
@@ -6071,7 +6124,6 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               clearArea[14] = textBorder[18];
               clearArea[15] = textBorder[19];
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-
 
               textPolyfill[12] = intButtonX;
               textPolyfill[13] = 0;
@@ -6115,10 +6167,10 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               // Sets 'charKeyInput[]' after the 'eventCode' with the current input in the '= or !=' conditional.
               charKeyInputM = 0;
               intKeyInputIterator = keyInputAnswerLength[historyM];
-              keyInput = 61;
+              // 40 keyInput = 61;
               keyInputAnswer.one = keyInputAnswerLength[historyM];
-        //      keyInputAnswer.string = malloc((keyInputAnswer.one) * sizeof(char));
-              while (j < k) {
+              keyInputAnswer.string = malloc((keyInputAnswer.one) * sizeof(char));
+              while (historyJ < k) {
                 //printf("no overflow: %d\n", (textBorder[12] - 5 + textBorder[16] - k) + i);
                 // '-15' is an arbitrary number to make the text fit in the box.
                 if ( ((textBorder[12] - 15 + textBorder[16] - n) + i ) > 255) {
@@ -6186,12 +6238,12 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                 if ((keyInputText[13] > textBorder[13]) || (keyInputText[13] == textBorder[13] && keyInputText[12] >= textBorder[12]) ) {
                   //printf("  keyInputText[12] %d  keyInputText[13] %d\n", keyInputText[12], keyInputText[13]);
                   // The text string.
-                  keyInputText[18] = charKeyInputAnswer[j];
-                  keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+                  keyInputText[18] = charKeyInputAnswer[historyJ];
+                  //keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+                  //printf("  not write input[%d] %c  x %d %d    y %d %d\n", historyJ, charKeyInputAnswer[historyJ], keyInputText[12], keyInputText[13], keyInputText[14], keyInputText[15]);
                   // Used later to 'write()' the clicked expression in the '= or !=' conditional.
-      //            keyInputAnswer.string[charKeyInputM] = charKeyInputAnswer[j];
-           //                  printf(" ...  keyInputAnswer.string[%d]  %c\n", charKeyInputM, keyInputAnswer.string[charKeyInputM]);
-                  //printf("keyInputAnswer.string[%d]  %c\n", charKeyInputM, keyInputAnswer.string[charKeyInputM]);
+                  keyInputAnswer.string[charKeyInputM] = charKeyInputAnswer[historyJ];
+//printf(" ...  keyInputAnswer.string[%d]  %c\n", charKeyInputM, keyInputAnswer.string[charKeyInputM]);
                 }
                 else {
                   //printf("  charSkip\n");
@@ -6200,15 +6252,15 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                 //charSkip = 0;
                 }
                 charKeyInputM++;
-                j++;
+                historyJ++;
                 // Space incrementer.
                 i = i + 10;
                 // Starting character for the answer 'm'.
-                if (charKeyInputAnswer[j-1] == '=') {
-                  m = j;
+                if (charKeyInputAnswer[historyJ-1] == '=') {
+                  m = historyJ;
                 }
               }
-    //          keyInputAnswer.string[charKeyInputM] = '\0';
+              keyInputAnswer.string[charKeyInputM] = '\0';
   //free(keyInputAnswer.string);
   //historyM
 
@@ -6223,6 +6275,8 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                 keyInputText[14] = textBorder[14] + 55;
                 keyInputText[15] = textBorder[15];
               }
+
+
               // Decreasing space between characters.
               i = 10;
               // The offfset times the length of the answer.
@@ -6231,7 +6285,7 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
               // Used in  '= or !=' condtional to 'write()' the answer below the input calculation.
               charKeyInputM = 0;
               answerLength = k-m;
-          //    answer = malloc((answerLength) * sizeof(char));
+              answer = malloc((answerLength) * sizeof(char));
               // 'write()' the answer at the same place.
               while (m < k) {
                 // '-15' is an arbitrary number to make the text fit in the box.
@@ -6290,7 +6344,8 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                   keyInputText[18] = charKeyInputAnswer[m];
                   // Used in  '= or !=' condtional to 'write()' the answer below the input calculation.
                   answer[charKeyInputM] = charKeyInputAnswer[m];
-                  keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+printf(" ...  answer[%d]  %c\n", charKeyInputM, answer[charKeyInputM]);
+                  //keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
                 }
                 else {
                   //printf("  charSkip\n");
@@ -6305,13 +6360,28 @@ printf("a j %d historyJ %d    k %d\n", j, historyJ, k);
                 i = i + 10;
               }
               //printf("    answerLength %d  intKeyInputIterator %d  keyInput  %d\n", answerLength, intKeyInputIterator, keyInput);
-            //  answer[charKeyInputM] = '\0';
+              answer[charKeyInputM] = '\0';
               //free(answer);
-  */
-              k = 0;
-            } // Closes 'if historyJ != 0' history input button pressed.
+
+if (screenCheckZero == 1) {
+  j = 20;
+}
+else if (screenCheckOne == 1) {
+  j = 40;
+}
+
+            } // Closes 'if historyJ != amountHistoryButtons' history input button pressed.
+
+//            historyJ = 0;
+
           } // Closes 'if j == 0 && historyCheck == 0' to 'write()' the history window text on click.
-printf("  b j %d historyJ %d    k %d\n", j, historyJ, k);
+
+printf("j %d\n", j);
+
+
+
+
+
           ///////////////////////////////////////
           //////////////////////////////////////
 
@@ -6630,294 +6700,6 @@ printf("  b j %d historyJ %d    k %d\n", j, historyJ, k);
             }
           } // Closes 'screenCheckOne == 1'
        // does not account for screensize
-
-/////////////////////////
-/////////////////////////
-
-//          if (historyJ != 0) {
-
-//printf("historyJ %d\n", historyJ);
-//historyJ = 0;
-/*
-
-            // loop to 'write()' expression in the 'charKeyInputAnswer[]'
-            // todo 'write()' textInput window
-            i = 0;
-            // 'historyM' is the expression clicked in the 'historyWindow'
-            // Find the cumulative length before expression 'historyM' for charKeyInputAnswer['historyM length'].
-            // keyInputAnswerLength[2] = '1+3=4' is characters '15 - 21'
-            //                         First character      j = 15
-            //                         Last  character      k = 21
-printf("historyM %d\n", historyM);
-
-
-
-            while (i < charKeyInputAnswerLength) {
-              if (i == historyM) {
-                break;
-              }
-              //printf("  j %d  i %d historyM %d\n", j, i, historyM);
-              j = j + keyInputAnswerLength[i];
-              i++;
-            }
-            k = j + keyInputAnswerLength[historyM];
-            // Return the clicked expression from 'charKeyInputAnswer' (i.e. 15-21).
-            // 'write()' in the text input window.
-
-            // XY coordinates.
-            clearArea[8] = textBorder[12];
-            clearArea[9] = textBorder[13];
-            clearArea[10] = textBorder[14];
-            clearArea[11] = textBorder[15];
-            // Width and height.
-            clearArea[12] = textBorder[16];
-            clearArea[13] = textBorder[17];
-            clearArea[14] = textBorder[18];
-            clearArea[15] = textBorder[19];
-            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-
-
-            textPolyfill[12] = intButtonX;
-            textPolyfill[13] = 0;
-            textPolyfill[14] = 10;
-            textPolyfill[15] = 0;
-            // Width
-            textPolyfill[16] = textButtonLowWidth;
-            textPolyfill[17] = textButtonHighWidth;
-            // Height
-            textPolyfill[18] = 60;
-            textPolyfill[19] = 0;
-            textBorder[12] = intButtonX;
-            textBorder[13] = 0;
-            // y - The 20 buttons row uses 'intButtonY' = 100
-            textBorder[14] = 10; //50
-            textBorder[15] = 0;
-            //textBorder[16] = windowLowWidth - 50 - 50; //windowLowWidth - intButtonX - intButtonWidth
-            textBorder[16] = textButtonLowWidth;
-            textBorder[17] = textButtonHighWidth;
-            // Button low height. The padding to the first row of 20 input buttons.
-            textBorder[18] = 60;
-            textBorder[19] = 0;
-            // Might not need these in the 'eventCode == 12' or 'eventCode == 22'.
-            textPolyfillWrite = write(sock, textPolyfill, sizeof(textPolyfill));
-            // 'write()' the 'textBorder' since it's blocked by the textBorder polyfill.
-            textBorderWrite = write(sock, textBorder, sizeof(textBorder));
-
-            // 'write()' the entire expression above the answer.
-            i = 10;
-            n = (i * (keyInputAnswerLength[historyM]));
-            // Move the expression, '=', and 'answer' above the 'answer'.
-            // Overflow for the y coordinate
-            if ((textBorder[14] + 22.5) > 255) {
-              keyInputText[14] = (textBorder[14] + 25) - 255;
-              keyInputText[15] = textBorder[15] + 1 ;
-            }
-            else {
-              keyInputText[14] = textBorder[14] + 25;
-              keyInputText[15] = textBorder[15];
-            }
-            // Sets 'charKeyInput[]' after the 'eventCode' with the current input in the '= or !=' conditional.
-            charKeyInputM = 0;
-            intKeyInputIterator = keyInputAnswerLength[historyM];
-            keyInput = 61;
-            keyInputAnswer.one = keyInputAnswerLength[historyM];
-      //      keyInputAnswer.string = malloc((keyInputAnswer.one) * sizeof(char));
-            while (j < k) {
-              //printf("no overflow: %d\n", (textBorder[12] - 5 + textBorder[16] - k) + i);
-              // '-15' is an arbitrary number to make the text fit in the box.
-              if ( ((textBorder[12] - 15 + textBorder[16] - n) + i ) > 255) {
-                // (low X coordinate - 15 (padding) + low width + 'i' for space) - 255
-                keyInputText[12] = ( (textBorder[12] - 15 + textBorder[16] - n) + i) - 255;
-                // (high X coordiante + high width) + 1
-                keyInputText[13] = textBorder[13] + textBorder[17] + 1;
-              }
-              else {
-                // low X coordinate - 15 (padding) + low width + 'j' for space
-                keyInputText[12] = (textBorder[12] - 15 + textBorder[16] - n) + i;
-                // high X coordiante + high width
-                keyInputText[13] = textBorder[13] + textBorder[17];
-              }
-              // '-15' is an arbitrary number to make the text fit in the box.
-              previousKeyInput12 = (textBorder[12] - 15 + textBorder[16] - n) + i;
-              previousKeyInput13 = textBorder[13] + textBorder[17];
-              // Overflow for the decreasing x coordinate.
-              if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
-                keyInputText[12] = previousKeyInput12 - 255;
-                keyInputText[13] = previousKeyInput13 + 1;
-              }
-              else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
-                keyInputText[12] = previousKeyInput12;
-                keyInputText[13] = previousKeyInput13;
-              }
-              else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
-                keyInputText[12] = previousKeyInput12 + 255;
-                keyInputText[13] = previousKeyInput13 - 1;
-              }
-              else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
-                keyInputText[12] = previousKeyInput12 + 510;
-                keyInputText[13] = previousKeyInput13 - 2;
-              }
-              else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
-                keyInputText[12] = previousKeyInput12 + 765;
-                keyInputText[13] = previousKeyInput13 - 3;
-              }
-              else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
-                keyInputText[12] = previousKeyInput12 + 1020;
-                keyInputText[13] = previousKeyInput13 - 4;
-              }
-              else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
-                keyInputText[12] = previousKeyInput12 + 1275;
-                keyInputText[13] = previousKeyInput13 - 5;
-              }
-              else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
-                keyInputText[12] = previousKeyInput12 + 1530;
-                keyInputText[13] = previousKeyInput13 - 6;
-              }
-              else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
-                keyInputText[12] = previousKeyInput12 + 1785;
-                keyInputText[13] = previousKeyInput13 - 7;
-              }
-              else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
-                keyInputText[12] = previousKeyInput12 + 2040;
-                keyInputText[13] = previousKeyInput13 - 8;
-              }
-              else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
-                keyInputText[12] = previousKeyInput12 + 2295;
-                keyInputText[13] = previousKeyInput13 - 9;
-              }
-              // 'write()' if the text coordinate is greater than the left most text window boundary.
-              // Left most text window boundary.
-              if ((keyInputText[13] > textBorder[13]) || (keyInputText[13] == textBorder[13] && keyInputText[12] >= textBorder[12]) ) {
-                //printf("  keyInputText[12] %d  keyInputText[13] %d\n", keyInputText[12], keyInputText[13]);
-                // The text string.
-                keyInputText[18] = charKeyInputAnswer[j];
-                keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
-                // Used later to 'write()' the clicked expression in the '= or !=' conditional.
-    //            keyInputAnswer.string[charKeyInputM] = charKeyInputAnswer[j];
-         //                  printf(" ...  keyInputAnswer.string[%d]  %c\n", charKeyInputM, keyInputAnswer.string[charKeyInputM]);
-                //printf("keyInputAnswer.string[%d]  %c\n", charKeyInputM, keyInputAnswer.string[charKeyInputM]);
-              }
-              else {
-                //printf("  charSkip\n");
-                // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
-                //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
-              //charSkip = 0;
-              }
-              charKeyInputM++;
-              j++;
-              // Space incrementer.
-              i = i + 10;
-              // Starting character for the answer 'm'.
-              if (charKeyInputAnswer[j-1] == '=') {
-                m = j;
-              }
-            }
-  //          keyInputAnswer.string[charKeyInputM] = '\0';
-//free(keyInputAnswer.string);
-//historyM
-
-            // For the text box input window.
-            // 'write()' the 'answer' and set 'charKeyInput' as only the 'answer'.
-            // Overflow for the y coordinate
-            if ((textBorder[14] + 22.5) > 255) {
-              keyInputText[14] = (textBorder[14] + 55) - 255;
-              keyInputText[15] = textBorder[15] + 1 ;
-            }
-            else {
-              keyInputText[14] = textBorder[14] + 55;
-              keyInputText[15] = textBorder[15];
-            }
-            // Decreasing space between characters.
-            i = 10;
-            // The offfset times the length of the answer.
-            n = (i * (k-m));
-            //printf("  answer:  start %d  end %d  length %d\n", m, k, k-m, charKeyInputAnswer[m]);
-            // Used in  '= or !=' condtional to 'write()' the answer below the input calculation.
-            charKeyInputM = 0;
-            answerLength = k-m;
-        //    answer = malloc((answerLength) * sizeof(char));
-            // 'write()' the answer at the same place.
-            while (m < k) {
-              // '-15' is an arbitrary number to make the text fit in the box.
-              previousKeyInput12 = (textBorder[12] - 15 + textBorder[16] - n) + i;
-              previousKeyInput13 = textBorder[13] + textBorder[17];
-
-              // Overflow for the decreasing x coordinate.
-              if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
-                keyInputText[12] = previousKeyInput12 - 255;
-                keyInputText[13] = previousKeyInput13 + 1;
-              }
-              else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
-                keyInputText[12] = previousKeyInput12;
-                keyInputText[13] = previousKeyInput13;
-              }
-              else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
-                keyInputText[12] = previousKeyInput12 + 255;
-                keyInputText[13] = previousKeyInput13 - 1;
-              }
-              else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
-                keyInputText[12] = previousKeyInput12 + 510;
-                keyInputText[13] = previousKeyInput13 - 2;
-              }
-              else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
-                keyInputText[12] = previousKeyInput12 + 765;
-                keyInputText[13] = previousKeyInput13 - 3;
-              }
-              else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
-                keyInputText[12] = previousKeyInput12 + 1020;
-                keyInputText[13] = previousKeyInput13 - 4;
-              }
-              else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
-                keyInputText[12] = previousKeyInput12 + 1275;
-                keyInputText[13] = previousKeyInput13 - 5;
-              }
-              else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
-                keyInputText[12] = previousKeyInput12 + 1530;
-                keyInputText[13] = previousKeyInput13 - 6;
-              }
-              else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
-                keyInputText[12] = previousKeyInput12 + 1785;
-                keyInputText[13] = previousKeyInput13 - 7;
-              }
-              else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
-                keyInputText[12] = previousKeyInput12 + 2040;
-                keyInputText[13] = previousKeyInput13 - 8;
-              }
-              else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
-                keyInputText[12] = previousKeyInput12 + 2295;
-                keyInputText[13] = previousKeyInput13 - 9;
-              }
-              // 'write()' if the text coordinate is greater than the left most text window boundary.
-              // Left most text window boundary.
-              if ((keyInputText[13] > textBorder[13]) || (keyInputText[13] == textBorder[13] && keyInputText[12] >= textBorder[12]) ) {
-                // 'write()' the answer.
-                keyInputText[18] = charKeyInputAnswer[m];
-                // Used in  '= or !=' condtional to 'write()' the answer below the input calculation.
-                answer[charKeyInputM] = charKeyInputAnswer[m];
-                keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
-              }
-              else {
-                //printf("  charSkip\n");
-                // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
-                //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
-                //charSkip = 0;
-                //printf("  not writtenchar[%d * %d] %c\n", i, charSkip, charKeyInput[i]);
-              }
-              charKeyInputM++;
-              m++;
-              // Space incrementer.
-              i = i + 10;
-            }
-            //printf("    answerLength %d  intKeyInputIterator %d  keyInput  %d\n", answerLength, intKeyInputIterator, keyInput);
-          //  answer[charKeyInputM] = '\0';
-            //free(answer);
-*/
-//          } // Closes 'if 'historyJ != 0' history input button pressed. j == 45
-
-
-          ///////////////////////
-          ///////////////////////
-
 
 //////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -10573,7 +10355,6 @@ printf("historyM %d\n", historyM);
             charKeyInput[intKeyInputIterator+1] = '\0';
           }
         }
-
         // To prevent the 'Shift', 'Enter', or '=' button from adding a blank character or removing the first '0' character.
         // Right 'Shift'         Left 'Shift'         'Enter'           'c' or clear      // The screen was clicked but not on a button.
         if (keyInputX11 == 62 || keyInputX11 == 50 || keyInput == 61 || keyInput == 99 || keyInput == 0) { //
@@ -10753,6 +10534,7 @@ printf("historyM %d\n", historyM);
           // basic arithmatic using loops to increment the binary characters. Since the limit is 255 and integers also have a maximum digit, the output is also around 200.
           // The steps are detailed in "arithmatic.c", "arithmaticSteps.c", "binaryChar.c", and several computer science colleges before returning a decimal 'answer'.
           // The next step is looping these calculations to return a greater array of numbers.
+if (historyJ == 0) {
           answer = outputArithmatic(charKeyInput);
           //free(answer); free() below text.
           // Minimal memory usage since the answer is between 1-3 characters and doesn't add more heap.
@@ -10776,6 +10558,13 @@ printf("historyM %d\n", historyM);
           charKeyInput[intKeyInputIterator + 1] = '\0';
           // Expression, '=', and 'answer'. 'keyInputAnswer.string' is 'malloc()' and 'free()' below before the 'historyWindow == 0'.
           keyInputAnswer = charAppend(charKeyInput, (intKeyInputIterator + 1), answer, answerLength, 0);
+          totalCalculations++;
+
+}
+
+//else if (historyJ != 0) {
+//  historyJ = amountHistoryButtons;
+//}
 
           // 'n' expressions in 'historyWindow' written as 'visibleCalculations' and is the
           // height of the 'historyWindow[18][19]' divided by the text height '20'. Height of the
@@ -10783,13 +10572,14 @@ printf("historyM %d\n", historyM);
           // Equation is: visibleCalculations = (historyWindow[18] / 20) - 1;
           // but 'historyWindow[18]' height is variable.
           // Does not increase 'scrollM' immediately after the 'historyWindow' is closed.
-          totalCalculations++;
+//          totalCalculations++;
           visibleCalculations = (((buttonBorder[4][18] * 3) + 20 + 2) / 20); // Number of buttons plus the two vertical gaps.
                                  //historyWindow[19] = buttonBorder[4][19];
           // 'scrollM' is the invisible calculations and is used for 'scrollButton' height and y coordinate.
           if (totalCalculations > visibleCalculations && visibleCalculations != 0) {
             scrollM = totalCalculations - visibleCalculations;
           }
+
           i = 0;
           j = 10;
           k = (j * (keyInputAnswer.one));
@@ -10874,6 +10664,9 @@ printf("historyM %d\n", historyM);
               // The text string.
               // Formerly: 'charKeyInput[i]' but with the appended 'answer'
               keyInputText[18] = keyInputAnswer.string[i];
+if (historyJ != 0) {
+  printf("input[%d] %c\n", i, keyInputAnswer.string[i]);
+}
               keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
             }
             else {
@@ -10896,6 +10689,9 @@ printf("historyM %d\n", historyM);
           // Tracks the length of 'keyInputAnswer.one'.
           // [i]  0   5   7   4
           //  i   0   1   2   3
+
+//if (historyJ != amountHistoryButtons) {
+if (historyJ == 0) {
           keyInputAnswerLength[answerIterator] = keyInputAnswer.one;
           //printf("keyInputAnswerLength[%d] %d\n", answerIterator, keyInputAnswerLength[answerIterator]);
           answerIterator++;
@@ -10913,8 +10709,9 @@ printf("historyM %d\n", historyM);
             j++;
           }
           charKeyInputAnswer[i] = '\0';
+}
+//historyJ = 0;
 
-//
           // Appended answer i.e. '1+1=2'.
           free(keyInputAnswer.string);
 
@@ -10996,6 +10793,10 @@ printf("historyM %d\n", historyM);
               // The text string.
               keyInputText[18] = answer[i];
               keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+if (historyJ != 0) {
+  printf("answer[%d] %c\n", i, answer[i]);
+}
+
             }
             else {
               //printf("  charSkip\n");
@@ -11062,6 +10863,7 @@ printf("historyM %d\n", historyM);
             scrollBackgroundPolyfill[15] = historyWindowBorder[15];
             scrollBackgroundPolyfill[16] = 10;
             scrollBackgroundPolyfill[17] = 0;
+
             scrollBackgroundPolyfill[18] = historyWindowBorder[18];
             scrollBackgroundPolyfill[19] = historyWindowBorder[19];
             scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
@@ -11257,9 +11059,285 @@ printf("historyM %d\n", historyM);
             historyWindowBorder[19] = buttonBorder[4][19];
             historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
           } // Closes the 'if (historyCheck == 0)'
+historyJ = 0;
+
         }   // Closes 'keyInput == 61' if
+
+//printf("historyJ %d  total %d\n", historyJ, amountHistoryButtons);
+/*
+  //            if (j != amountHistoryButtons) {
+        if (historyJ != amountHistoryButtons) {
+  //              printf("j %d  historyJ %d  historyM %d\n", j, historyJ, historyM);
+  //              j = 0;
+          // loop to 'write()' expression in the 'charKeyInputAnswer[]'
+          // todo 'write()' textInput window
+          i = 0;
+          // 'historyM' is the expression clicked in the 'historyWindow'
+          // Find the cumulative length before expression 'historyM' for charKeyInputAnswer['historyM length'].
+          // keyInputAnswerLength[2] = '1+3=4' is characters '15 - 21'
+          //                         First character      j = 15
+          //                         Last  character      k = 21
+
+  //printf("historyM %d\n", historyM);
+
+//  printf("historyJ %d  historyM %d    scrollM %d\n", historyJ, historyM, scrollM);
+          j = historyJ;
+          historyJ = 0;
+
+  // 'historyJ' is the starting length (instead of 'j').
+          while (i < charKeyInputAnswerLength) {
+            if (i == j-1) {
+              break;
+            }
+            //printf("  j %d  i %d historyM %d\n", j, i, historyM);
+            historyJ = historyJ + keyInputAnswerLength[i];
+            i++;
+          }
+  // 'k' last character.
+          k = historyJ + keyInputAnswerLength[historyM];
+
+          // Return the clicked expression from 'charKeyInputAnswer' (i.e. 15-21).
+          // 'write()' in the text input window.
+          // XY coordinates.
+          clearArea[8] = textBorder[12];
+          clearArea[9] = textBorder[13];
+          clearArea[10] = textBorder[14];
+          clearArea[11] = textBorder[15];
+          // Width and height.
+          clearArea[12] = textBorder[16];
+          clearArea[13] = textBorder[17];
+          clearArea[14] = textBorder[18];
+          clearArea[15] = textBorder[19];
+          clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+          textPolyfill[12] = intButtonX;
+          textPolyfill[13] = 0;
+          textPolyfill[14] = 10;
+          textPolyfill[15] = 0;
+          // Width
+          textPolyfill[16] = textButtonLowWidth;
+          textPolyfill[17] = textButtonHighWidth;
+          // Height
+          textPolyfill[18] = 60;
+          textPolyfill[19] = 0;
+          textBorder[12] = intButtonX;
+          textBorder[13] = 0;
+          // y - The 20 buttons row uses 'intButtonY' = 100
+          textBorder[14] = 10; //50
+          textBorder[15] = 0;
+          //textBorder[16] = windowLowWidth - 50 - 50; //windowLowWidth - intButtonX - intButtonWidth
+          textBorder[16] = textButtonLowWidth;
+          textBorder[17] = textButtonHighWidth;
+          // Button low height. The padding to the first row of 20 input buttons.
+          textBorder[18] = 60;
+          textBorder[19] = 0;
+          // Might not need these in the 'eventCode == 12' or 'eventCode == 22'.
+          textPolyfillWrite = write(sock, textPolyfill, sizeof(textPolyfill));
+          // 'write()' the 'textBorder' since it's blocked by the textBorder polyfill.
+          textBorderWrite = write(sock, textBorder, sizeof(textBorder));
+
+          // 'write()' the entire expression above the answer.
+          i = 10;
+          n = (i * (keyInputAnswerLength[historyM]));
+          // Move the expression, '=', and 'answer' above the 'answer'.
+          // Overflow for the y coordinate
+          if ((textBorder[14] + 22.5) > 255) {
+            keyInputText[14] = (textBorder[14] + 25) - 255;
+            keyInputText[15] = textBorder[15] + 1 ;
+          }
+          else {
+            keyInputText[14] = textBorder[14] + 25;
+            keyInputText[15] = textBorder[15];
+          }
+          // Sets 'charKeyInput[]' after the 'eventCode' with the current input in the '= or !=' conditional.
+          charKeyInputM = 0;
+          while (historyJ < k) {
+            //printf("no overflow: %d\n", (textBorder[12] - 5 + textBorder[16] - k) + i);
+            // '-15' is an arbitrary number to make the text fit in the box.
+            if ( ((textBorder[12] - 15 + textBorder[16] - n) + i ) > 255) {
+              // (low X coordinate - 15 (padding) + low width + 'i' for space) - 255
+              keyInputText[12] = ( (textBorder[12] - 15 + textBorder[16] - n) + i) - 255;
+              // (high X coordiante + high width) + 1
+              keyInputText[13] = textBorder[13] + textBorder[17] + 1;
+            }
+            else {
+              // low X coordinate - 15 (padding) + low width + 'j' for space
+              keyInputText[12] = (textBorder[12] - 15 + textBorder[16] - n) + i;
+              // high X coordiante + high width
+              keyInputText[13] = textBorder[13] + textBorder[17];
+            }
+            // '-15' is an arbitrary number to make the text fit in the box.
+            previousKeyInput12 = (textBorder[12] - 15 + textBorder[16] - n) + i;
+            previousKeyInput13 = textBorder[13] + textBorder[17];
+            // Overflow for the decreasing x coordinate.
+            if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+              keyInputText[12] = previousKeyInput12 - 255;
+              keyInputText[13] = previousKeyInput13 + 1;
+            }
+            else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
+              keyInputText[12] = previousKeyInput12;
+              keyInputText[13] = previousKeyInput13;
+            }
+            else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
+              keyInputText[12] = previousKeyInput12 + 255;
+              keyInputText[13] = previousKeyInput13 - 1;
+            }
+            else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
+              keyInputText[12] = previousKeyInput12 + 510;
+              keyInputText[13] = previousKeyInput13 - 2;
+            }
+            else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
+              keyInputText[12] = previousKeyInput12 + 765;
+              keyInputText[13] = previousKeyInput13 - 3;
+            }
+            else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
+              keyInputText[12] = previousKeyInput12 + 1020;
+              keyInputText[13] = previousKeyInput13 - 4;
+            }
+            else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
+              keyInputText[12] = previousKeyInput12 + 1275;
+              keyInputText[13] = previousKeyInput13 - 5;
+            }
+            else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
+              keyInputText[12] = previousKeyInput12 + 1530;
+              keyInputText[13] = previousKeyInput13 - 6;
+            }
+            else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
+              keyInputText[12] = previousKeyInput12 + 1785;
+              keyInputText[13] = previousKeyInput13 - 7;
+            }
+            else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
+              keyInputText[12] = previousKeyInput12 + 2040;
+              keyInputText[13] = previousKeyInput13 - 8;
+            }
+            else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
+              keyInputText[12] = previousKeyInput12 + 2295;
+              keyInputText[13] = previousKeyInput13 - 9;
+            }
+            // 'write()' if the text coordinate is greater than the left most text window boundary.
+            // Left most text window boundary.
+            if ((keyInputText[13] > textBorder[13]) || (keyInputText[13] == textBorder[13] && keyInputText[12] >= textBorder[12]) ) {
+              //printf("  keyInputText[12] %d  keyInputText[13] %d\n", keyInputText[12], keyInputText[13]);
+              // The text string.
+              keyInputText[18] = charKeyInputAnswer[historyJ];
+              keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+//              printf("  input[%d] %c  x %d %d    y %d %d\n", historyJ, charKeyInputAnswer[historyJ], keyInputText[12], keyInputText[13], keyInputText[14], keyInputText[15]);
+            }
+            else {
+              //printf("  charSkip\n");
+              // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
+              //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
+            //charSkip = 0;
+            }
+            charKeyInputM++;
+            historyJ++;
+            // Space incrementer.
+            i = i + 10;
+            // Starting character for the answer 'm'.
+            if (charKeyInputAnswer[historyJ-1] == '=') {
+              m = historyJ;
+            }
+          }
+
+          // For the text box input window.
+          // 'write()' the 'answer' and set 'charKeyInput' as only the 'answer'.
+          // Overflow for the y coordinate
+          if ((textBorder[14] + 22.5) > 255) {
+            keyInputText[14] = (textBorder[14] + 55) - 255;
+            keyInputText[15] = textBorder[15] + 1 ;
+          }
+          else {
+            keyInputText[14] = textBorder[14] + 55;
+            keyInputText[15] = textBorder[15];
+          }
+
+          // Decreasing space between characters.
+          i = 10;
+          // The offfset times the length of the answer.
+          n = (i * (k-m));
+          //printf("  answer:  start %d  end %d  length %d\n", m, k, k-m, charKeyInputAnswer[m]);
+          // Used in  '= or !=' condtional to 'write()' the answer below the input calculation.
+          charKeyInputM = 0;
+          answerLength = k-m;
+          // 'write()' the answer at the same place.
+          while (m < k) {
+            // '-15' is an arbitrary number to make the text fit in the box.
+            previousKeyInput12 = (textBorder[12] - 15 + textBorder[16] - n) + i;
+            previousKeyInput13 = textBorder[13] + textBorder[17];
+
+            // Overflow for the decreasing x coordinate.
+            if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+              keyInputText[12] = previousKeyInput12 - 255;
+              keyInputText[13] = previousKeyInput13 + 1;
+            }
+            else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
+              keyInputText[12] = previousKeyInput12;
+              keyInputText[13] = previousKeyInput13;
+            }
+            else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
+              keyInputText[12] = previousKeyInput12 + 255;
+              keyInputText[13] = previousKeyInput13 - 1;
+            }
+            else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
+              keyInputText[12] = previousKeyInput12 + 510;
+              keyInputText[13] = previousKeyInput13 - 2;
+            }
+            else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
+              keyInputText[12] = previousKeyInput12 + 765;
+              keyInputText[13] = previousKeyInput13 - 3;
+            }
+            else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
+              keyInputText[12] = previousKeyInput12 + 1020;
+              keyInputText[13] = previousKeyInput13 - 4;
+            }
+            else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
+              keyInputText[12] = previousKeyInput12 + 1275;
+              keyInputText[13] = previousKeyInput13 - 5;
+            }
+            else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
+              keyInputText[12] = previousKeyInput12 + 1530;
+              keyInputText[13] = previousKeyInput13 - 6;
+            }
+            else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
+              keyInputText[12] = previousKeyInput12 + 1785;
+              keyInputText[13] = previousKeyInput13 - 7;
+            }
+            else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
+              keyInputText[12] = previousKeyInput12 + 2040;
+              keyInputText[13] = previousKeyInput13 - 8;
+            }
+            else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
+              keyInputText[12] = previousKeyInput12 + 2295;
+              keyInputText[13] = previousKeyInput13 - 9;
+            }
+            // 'write()' if the text coordinate is greater than the left most text window boundary.
+            // Left most text window boundary.
+            if ((keyInputText[13] > textBorder[13]) || (keyInputText[13] == textBorder[13] && keyInputText[12] >= textBorder[12]) ) {
+              keyInputText[18] = charKeyInputAnswer[m];
+              keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+              //printf("    answer[%d] %c  x %d %d    y %d %d\n", m, charKeyInputAnswer[m], keyInputText[12], keyInputText[13], keyInputText[14], keyInputText[15]);
+            }
+            else {
+              //printf("  charSkip\n");
+              // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
+              //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
+              //charSkip = 0;
+              //printf("  not writtenchar[%d * %d] %c\n", i, charSkip, charKeyInput[i]);
+            }
+            charKeyInputM++;
+            m++;
+            // Space incrementer.
+            i = i + 10;
+          }
+          //printf("    answerLength %d  intKeyInputIterator %d  keyInput  %d\n", answerLength, intKeyInputIterator, keyInput);
+          historyJ = 0;
+          amountHistoryButtons = 0;
+        }  // Closes the 'historyJ != amountHistoryButtons'.
+*/
+
       } // Closes the 'buttonPressCheck == 1'
         ///////////////////////////
+
     }            // 'while(1)' close
   }              // 'if'       packet 'read()' bracket
 }                // 'socket()' closed in serverConnect();
