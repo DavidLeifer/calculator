@@ -2,7 +2,7 @@
 
 todo
 
-- 'write()' historical expression in text input window.
+- scrollButton doesnt work: 4 > n < 8
 
 - clear history button in window
   - clear history button 'c'
