@@ -54,9 +54,95 @@ if (previousKeyStart == 1) {
 -            'write()' for the window otherwise the text disappears. The current workflow
 -            closes the window and 'write()' to the text input window.
 
+- 20261201 - 'historyWindow' scroll wheel doesn't work when totalCalculations entered exceed visible
+-            calculations before the window isn't out. i.e. 9 inputs -> historyWindow button -> scroll wheel breaks.
+
+- 202612021741 - historyCheck == 1 + enter 12 calculations + historyCheck == 0 + historyCheck == 1 +
+-                historyCheck == 0 + n calculations == 15th calculation '110 = a'
+-                This issue is a key entry issue with '0' or 'Shift' and ')' since it's the same keyboard button.
+-         1230   Another issue that stopped occuring was where the scroll background click failed after:
+-                'historyCheck == 1 + 12 calculations + historyCheck == 0'
+-         1741   Not reproducible.
+
 First 'charKeyInput' is now 255 * sizeof()
 used to get resized several times without calloc() when removing characters but are commented out.
   - Avoiding 'charKeyInput = malloc' to not use heap memory.
+  - The manual way to resize was not tested when the scrollWheel was included and was hypothesized that
+  - it belonged with the 'charKeyInputAnswerLength = charKeyInputAnswerLength + keyInputAnswer.one' after
+  - the calculation step (when the inputs were over the char[255] or ~51 calculation limit):
+
+```
+// Previous length 'keyInputAnswer.string' has been determined.
+
+// if (todo resize conditional {}
+/*    // Resize 'charKeyInputAnswer' when the running total
+    // 'charKeyInputAnswerLength' exceeds           'previousCharKeyInputAnswerLength'
+    // charKeyInputAnswerLength =  0 + 5 + 7 + 4       255 510 765 ...n
+    //                           i 0   1   2   3
+    if (charKeyInputAnswerLength > previousCharKeyInputAnswerLength) {
+      previousCharKeyInputAnswerLength = previousCharKeyInputAnswerLength + 255;
+///////////resized
+      charKeyInputAnswer[previousCharKeyInputAnswerLength];
+      i = 0;
+      while (i < charKeyInputAnswerLength) {
+        if (i > (charKeyInputAnswerLength - keyInputAnswer.one)) {
+          charKeyInputAnswer[i] = keyInputAnswer.string[i];
+          break;
+        }
+        else {
+         // might have to copy this to another char array i.e. charKeyInputAnswerZero charKeyInputAnswerOne and zero out the previous one.
+        /charKeyInputAnswer[i] = charKeyInputAnswer[i];
+        }
+        i++;
+      }
+    }
+
+    else{...
+*/
+//todo else{...
+```
+
+- 'eventCode == 6' 'screenCheckOne' mouse movement direction prediction to reduce iterations:
+
+```
+
+// todo 0
+// This is the only part that is needed otherwise it's '2 O(n)' <- The current loop
+//   only needs to iterate over the length of the first word. Combine the starting and
+//   ending character and button number in the next loop.
+//   The other option is adding a ' ' in 'charMultiButtonTextOne' and changing 'eventCode == 12' and 'eventCode == 22'.
+
+// todo 1 -> change k to predict mouse movement
+// Predict if the mouse is moving up/down, left/right, or diagonal for when the number of buttons is
+//   '40' i.e. a moving window (not useful for '4X5' or 20 buttons).
+
+//int startJ = j;
+//k = j;
+  //printf("        j:  %d  k:  %d\n", j, k);
+  // Implies mouse motion is right to left or bottom to top.
+  //if (startJ < previousJ) {
+  //  k--;
+  //}
+  //// Left to right or top to bottom.
+  //else {
+  //  k++;
+  //}
+  //k++;
+  // Since 'k' starts at the last known 'j' button.
+  //if (k == (numberButtons - 1)) {
+  //  k = 1;
+  //}
+  //if (k == 0) {
+  //  k = numberButtons;
+  //}
+
+```
+
+
+
+
+
+
 
 # calculator
 
