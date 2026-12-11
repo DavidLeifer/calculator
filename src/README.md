@@ -19,48 +19,63 @@
 
 ### Index
 
-[Short todo](# Short todo)
+[Short todo](#short-todo)
 
-[Long todo](# Long todo)
+[Long todo](#long-todo)
 
-[Miscellaneous notes](# Miscellaneous notes)
+[Miscellaneous notes](#miscellaneous-notes)
 
-[Version history](# Version History)
+[Version history](#version-history)
 
 ### Short todo
 
 In progress: GUI feature - clear history window with button.
 
-0.) Clear history button in window.
-  a.) Reduce history window number of calculations from 8 to 7.
-  b.) Clear history button 'clear'.
-  c.) if (clearHistoryButton == 1) { charKeyInputAnswer[0-n] = '\0';} .
+- 0.) Clear history button in window.
 
-1.) y-coordinate overflow and the screenSize change.
-  a.) Resize text input window.
-  b.) Resize and reposition history input window button.
-    i.) 'screenSizeOne' copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0).
-    ii.) 'screenSizeOne' -> drop down history window.
+  - a.) Reduce history window number of calculations from 8 to 7.
 
-2.) Extract previous 12 calculations from .log file <- used when restarting application.
-  a.) 'write()' to history window.
-  b.) Documentation - "How to extract historical calculations?" (Answer: look at .log file).
+  - b.) Clear history button 'clear'.
+
+  - c.) if (clearHistoryButton == 1) { charKeyInputAnswer[0-n] = '\0';} .
+
+- 1.) y-coordinate overflow and the screenSize change.
+
+  - a.) Resize text input window.
+
+  - b.) Resize and reposition history input window button.
+
+    - i.) 'screenSizeOne' copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0).
+
+    - ii.) 'screenSizeOne' -> drop down history window.
+
+- 2.) Extract previous 12 calculations from .log file <- used when restarting application.
+
+  - a.) 'write()' to history window.
+
+  - b.) Documentation - "How to extract historical calculations?" (Answer: look at .log file).
 
 Next GUI feature:
 
-0.) Click text input window to insert number.
-  a.) Coordinates of the button click 'eventCode == 4' for 'charKeyInput[]'.
-  b.) Before/after coordinate for the text number.
-    i.) Changes the element number in the x-coordinate spacing loop.
-    ii.) Sends 'keyInput' to 'if (charKeyInput[0] != '\0' && keyInput != 61) { 'charKeyInput[element]}' .
+- 0.) Click text input window to insert number.
+
+  - a.) Coordinates of the button click 'eventCode == 4' for 'charKeyInput[]'.
+
+  - b.) Before/after coordinate for the text number.
+
+    - i.) Changes the element number in the x-coordinate spacing loop.
+
+    - ii.) Sends 'keyInput' to 'if (charKeyInput[0] != '\0' && keyInput != 61) { 'charKeyInput[element]}' .
 
 Next arithmatic feature:
 
-0.) Multiple calculations from input window.
-  a.) Split - i.e. ((((1+10) / 2) * 3) - 1).
+- 0.) Multiple calculations from input window.
+
+  - a.) Split - i.e. ((((1+10) / 2) * 3) - 1).
+
             - Multiply, divide, add, subtract - prevent the input window 'write()' until the calculation concludes.
 
-### Long todo:
+### Long todo
 
 Math
 
@@ -187,16 +202,22 @@ Other notes
 ### Miscellaneous notes
 
 -  minor change - eventCode == 6 hover commented out the scrollButton 'write()' minimum and
--                 it wrote the button regardless of 'totalCalculations' length - might break other stuff
 
--  eventCode == 4 and 6 the screenSizeOne button rectangle has to be the the same size as the buttons 'write()'
--    also hover on the historyButton is still on when the window is out.
+  - it wrote the button regardless of 'totalCalculations' length - might break other stuff
+
+- eventCode == 4 and 6 the screenSizeOne button rectangle has to be the the same size as the buttons 'write()'
+
+ - also hover on the historyButton is still on when the window is out.
 
 First 'charKeyInput' is now 255 * sizeof()
 used to get resized several times without calloc() when removing characters but are commented out.
+
   - Avoiding 'charKeyInput = malloc' to not use heap memory.
+
   - The manual way to resize was not tested when the scrollWheel was included and was hypothesized that
+
   - it belonged with the 'charKeyInputAnswerLength = charKeyInputAnswerLength + keyInputAnswer.one' after
+
   - the calculation step (when the inputs were over the char[255] or ~51 calculation limit):
 
 ```
@@ -271,20 +292,28 @@ used to get resized several times without calloc() when removing characters but 
 YYYYDDMMTTTT - Version     - Feature
 
 202509291616 - 0.00        - C syntax notes
+
 202605121028 - 0.00        - Binary notes and addition
+
 202606062206 - 0.01        - Text based interface
+
 202606152042 - 0.02        - .log file
+
 202606261252 - 0.03        - Subtraction
+
 202607031949 - 0.04        - Testing
+
 202607111559 - 0.05        - X11 server credentials
+
 202607182350 - 0.06        - X11 graphical user interface (GUI) window identification
+
 202610120011 - 0.07        - GUI, restructure binary, and multiplication
+
 202611010925 - 0.08        - Fix arithmatic inputs. GUI features resize screens, two button layouts, hover buttons.
+
 202612101444 - 0.09        - History window slide out, scroll wheel, previous calculation click.
 
 
 ...
 
 
-<End version log>
-/////////////////////////////////////////////////////////////////////////////////
