@@ -735,8 +735,13 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
 
   // 5 X 4 = 20 buttons
   // Reused variables in the loop for the int to unsigned char 'buttonBorder[12]-[15]' overflow.
-  int intButtonXPlusRemainder;
-  int intButtonXPlusDivision;
+//todo remove eventCode 12, 22, several 6
+    int intButtonXPlusRemainder;
+    int intButtonXPlusDivision;
+// replaced with:
+    int intButtonXPlusLow;
+    int intButtonXPlusHigh;
+
   int intButtonYRemainder;
   int intButtonYDivision;
   int i = 1;
@@ -799,6 +804,7 @@ void drawWindow(struct fourInt windowID, struct fourInt gcID, struct fourInt par
   // of the first button's left boundary.
   int textButtonLowWidth = windowLowWidth - intButtonX - intButtonWidth;
   int textButtonHighWidth = windowHighWidth;
+int textButtonLowPlus;
   // If 'textButtonLowWidth' is negative, use a '255' from 'textButtonHighWidth' to reduce.
   if (textButtonLowWidth < 0) {
     textButtonHighWidth = textButtonHighWidth - 1;
@@ -1591,7 +1597,11 @@ clearHistory[19] = 0;
 /////////////////////////////
 /////////////////////////////
 // Doesn't work at 'eventCode == 6'
-  int buttonText12XStartCoordinate = 0;
+int buttonText12XStartCoordinate = 0;
+int buttonText13XStartCoordinate = 0;
+
+
+
   // The space between characters.
   int buttonText12XIncrementor = 10; // 5
   // 'i' is the button 'buttonText[j][i]' and increments in the first iteration.
@@ -2543,51 +2553,94 @@ clearHistory[19] = 0;
             // Accounts for overflow since unsigned char range is 0-255.
             // Each int coordinate is represented with two sequential bytes in the char[].
             // The X or horizontal coordinate.
+///////////////////////////
+// minor todo: apply this
+// method to the height.
+            intButtonXPlusLow = intButtonXPlus;
             if (intButtonXPlus < 256) {
-              // Opcode 67 - button polyline.
-              buttonBorder[i][12] = intButtonXPlus;
-              buttonBorder[i][13] = 0;
-              // Opcode 70 - button polygon fill.
-              buttonPolyfill[i][12] = intButtonXPlus;
-              buttonPolyfill[i][13] = 0;
-              // Opcode 76 - button text - division is a power of two and avoids a nested loop.
-              // Overflow since it's adding half the length of the 'intButtonWidth'.
-              buttonText1213 = intButtonXPlus + (intButtonWidth / 2) - 6;
-              if (buttonText1213 > 255) {
-                buttonText[i][12] = buttonText1213 - 255;
-                buttonText[i][13] = 1;
-              }
-              else {
-                buttonText[i][12] = buttonText1213;
-                buttonText[i][13] = 0;
-              }
+              intButtonXPlusLow = intButtonXPlus;
+              intButtonXPlusHigh = 0;
             }
-            else {
-              // If the incrementing 'intButtonXPlus' exceeds 256, it overflows to the next element using division.
-              // i.e. buttonBorder[i][12] = 'value'; // below 256
-              //      buttonBorder[i][13] = 'value' * 256;
-              // Opcode 67 - button polyline.
-              intButtonXPlusRemainder = intButtonXPlus % 256;
-              intButtonXPlusDivision = intButtonXPlus / 256;
-              //printf("intButtonXPlusRemainder %d = intButtonXPlus %d  %  256 \n\n", intButtonXPlusRemainder, intButtonXPlus);
-              //printf("intButtonXPlusDivision %d = intButtonXPlus %d  /  256 \n\n", intButtonXPlusDivision, intButtonXPlus);
-              // Opcode 67 - button polyline.
-              buttonBorder[i][12] = intButtonXPlusRemainder;
-              buttonBorder[i][13] = intButtonXPlusDivision;
-              // Opcode 70 - button polygon fill.
-              buttonPolyfill[i][12] = intButtonXPlusRemainder;
-              buttonPolyfill[i][13] = intButtonXPlusDivision;
-              // Opcode 76 - button text - division is a power of two and avoids a nested loop.
-              // Overflow since it's adding half the length of the 'intButtonWidth'.
-              buttonText1213 = intButtonXPlusRemainder + (intButtonWidth / 2) - 6;
-              if (buttonText1213 > 255) {
-                buttonText[i][12] = buttonText1213 - 255;
-                buttonText[i][13] = intButtonXPlusDivision + 1;
-              }
-              else {
-                buttonText[i][12] = buttonText1213;
-                buttonText[i][13] = intButtonXPlusDivision;
-              }
+            else if (intButtonXPlus > 255 && intButtonXPlus < 511) {
+              intButtonXPlusLow = intButtonXPlus - 255;
+              intButtonXPlusHigh = 1;
+            }
+            else if (intButtonXPlus > 510 && intButtonXPlus < 766) {
+              intButtonXPlusLow = intButtonXPlus - 510;
+              intButtonXPlusHigh = 2;
+            }
+            // ...
+            // not neccesary for 'screenSizeZero'
+            /*
+            else if (intButtonXPlus > 765 && intButtonXPlus < 1021) {
+              intButtonXPlusLow = intButtonXPlus - 765;
+              intButtonXPlusHigh = 3;
+            }
+            else if (intButtonXPlus > 1020 && intButtonXPlus < 1276) {
+              intButtonXPlusLow = intButtonXPlus - 1020;
+              intButtonXPlusHigh = 4;
+            }
+            else if (intButtonXPlus > 1275 && intButtonXPlus < 1531) {
+              intButtonXPlusLow = intButtonXPlus - 1275;
+              intButtonXPlusHigh = 5;
+            }
+            else if (intButtonXPlus > 1530 && intButtonXPlus < 1786) {
+              intButtonXPlusLow = intButtonXPlus - 1530;
+              intButtonXPlusHigh = 6;
+            }
+            else if (intButtonXPlus > 1785 && intButtonXPlus < 2041) {
+              intButtonXPlusLow = intButtonXPlus - 1785;
+              intButtonXPlusHigh = 7;
+            }
+            else if (intButtonXPlus > 2040 && intButtonXPlus < 2296) {
+              intButtonXPlusLow = intButtonXPlus - 2040;
+              intButtonXPlusHigh = 8;
+            }
+            else if (intButtonXPlus > 2295 && intButtonXPlus < 2550) {
+              intButtonXPlusLow = intButtonXPlus - 2295;
+              intButtonXPlusHigh = 9;
+            }
+            */
+
+            //printf("intButtonXPlusRemainder %d = intButtonXPlus %d  %  256 \n\n", intButtonXPlusRemainder, intButtonXPlus);
+            //printf("intButtonXPlusDivision %d = intButtonXPlus %d  /  256 \n\n", intButtonXPlusDivision, intButtonXPlus);
+            // Opcode '67' - button polyline
+            buttonBorder[i][12] = intButtonXPlusLow;
+            buttonBorder[i][13] = intButtonXPlusHigh;
+            // Opcode '70' - button polygon
+            buttonPolyfill[i][12] = intButtonXPlusLow;
+            buttonPolyfill[i][13] = intButtonXPlusHigh;
+            /////
+            // Opcode 76 - button text - division is a power of two and avoids a nested loop.
+            // overflow for 'screenSizeOne'.
+            buttonText1213 = intButtonXPlus + (intButtonWidth / 2) - 6;
+            if (buttonText1213 < 256) {
+              buttonText[i][12] = buttonText1213;
+              buttonText[i][13] = 0;
+            }
+            else if (buttonText1213 > 255 && buttonText1213 < 511) {
+              buttonText[i][12] = buttonText1213 - 255;
+              buttonText[i][13] = 1;
+            }
+            else if (buttonText1213 > 510 && buttonText1213 < 766) {
+              buttonText[i][12] = buttonText1213 - 510;
+              buttonText[i][13] = 2;
+            }
+            // Calculates the X limit border for the '20' buttons using the first width 'intButtonWidth' or 'buttonBorder[1][16]'.
+            // Mouse click input is defined in the while (1) loop and formatted
+            // as a 2 byte overflow since 'read()' uses 'char[]'.
+// overflow for 'screenSizeOne'
+            if ((intButtonXPlus + intButtonWidth) < 256) {
+              buttonBorderXXYY[k] = intButtonXPlus + intButtonWidth;
+              buttonBorderXXYY[k + 1] = 0;
+            }
+            else if ((intButtonXPlus + intButtonWidth) > 255 && (intButtonXPlus + intButtonWidth) < 511) {
+              buttonBorderXXYY[k] = (intButtonXPlus + intButtonWidth) - 255;
+              buttonBorderXXYY[k + 1] = 1;
+            }
+            else if ((intButtonXPlus + intButtonWidth) > 510 && (intButtonXPlus + intButtonWidth) < 766) {
+              buttonBorderXXYY[k] = (intButtonXPlus + intButtonWidth) - 510;
+              buttonBorderXXYY[k + 1] = 2;
             }
             // The Y or vertical coordinate is calculated identical to the X.
             if (intButtonY < 256) {
@@ -2633,24 +2686,19 @@ clearHistory[19] = 0;
             // Calculates the X limit border for the '20' buttons using the first width 'intButtonWidth' or 'buttonBorder[1][16]'.
             // Mouse click input is defined in the while (1) loop and formatted
             // as a 2 byte overflow since 'read()' uses 'char[]'.
-              // X [24] and [25]
-              // Y [26] and [27]
-            // if '[12] + width' is > 255, add overflow to '[13]'.
-              // useful if you resize the initial window.
-            // The logic is similar to the 2 byte for one int from above for 'buttonBorder[i][12]-[15]'.
-            if ((buttonBorder[i][12] + intButtonWidth) > 255) {
-              buttonBorderXDivision = (buttonBorder[i][12] + intButtonWidth) / 25;
-              buttonBorderXRemainder = (buttonBorder[i][12] + intButtonWidth) % 255;
-              buttonBorderX12 = buttonBorderXRemainder;
-              buttonBorderX13 = buttonBorder[i][13] + buttonBorderXDivision;
+// todo overflow for the 'screenSizeOne'
+            if ((intButtonXPlusLow + intButtonWidth) < 256) {
+              buttonBorderXXYY[k] = intButtonXPlusLow + intButtonWidth;
+              buttonBorderXXYY[k + 1] = 0;
             }
-            else {
-              buttonBorderX12 = buttonBorder[i][12] + intButtonWidth;
-              buttonBorderX13 = buttonBorder[i][13];
-              //printf("buttonBorderX12 %d = buttonBorder[%d][12] %d + intButtonWidth %d;\n", buttonBorderX12, i, buttonBorder[i][12], intButtonWidth);
+            else if ((intButtonXPlusLow + intButtonWidth) > 255 && (intButtonXPlusLow + intButtonWidth) < 511) {
+              buttonBorderXXYY[k] = (intButtonXPlusLow + intButtonWidth) - 255;
+              buttonBorderXXYY[k + 1] = 1;
             }
-            buttonBorderXXYY[k] = buttonBorderX12;
-            buttonBorderXXYY[k + 1] = buttonBorderX13;
+            else if ((intButtonXPlusLow + intButtonWidth) > 510 && (intButtonXPlusLow + intButtonWidth) < 766) {
+              buttonBorderXXYY[k] = (intButtonXPlusLow + intButtonWidth) - 510;
+              buttonBorderXXYY[k + 1] = 2;
+            }
             //printf("high\nx buttonBorderXXYY[%d]: %d buttonBorderXXYY[%d+1]: %d\n", k, buttonBorderXXYY[k], k, buttonBorderXXYY[k+1]);
             // Calculates the Y limit border for the '20' buttons using the dimensions plus the first height 'intButtonHeight' or 'buttonBorder[1][16]'.
             if ((buttonBorder[i][14] + intButtonHeight) > 255) {
@@ -2728,65 +2776,60 @@ clearHistory[19] = 0;
             //printf("i %d  intButtonXPlus %d  intButtonY %d\n", i, intButtonXPlus, intButtonY);
             i++;
           }
+
+          // 6) 70 polygon fill.
+          textPolyfill[12] = intButtonX;
+          textPolyfill[13] = 0;
+          textPolyfill[14] = 10; //50;
+          textPolyfill[15] = 0;
           // 6) 67 'borderRectangle' - rectangle outline.
           // Input and display box.
-          intButtonColumnWidth = intButtonWidth * buttonColumns;
-          // Convert 'intButtonColumnWidth' to width low and high for the text input box 'textBorder' packet 'write()'.
-          if (intButtonColumnWidth >= 75 && intButtonColumnWidth < 255) {          // 0
-            textButtonHighWidth = 0;
-            textButtonLowWidth = intButtonColumnWidth;
-          }
-          else if (intButtonColumnWidth >= 255 && intButtonColumnWidth < 510) {    // 1
-            textButtonHighWidth = 1;
-            textButtonLowWidth = intButtonColumnWidth - 255;
-          }
-          else if (intButtonColumnWidth >= 510 && intButtonColumnWidth < 765) {    // 2
-            textButtonHighWidth = 2;
-            textButtonLowWidth = intButtonColumnWidth - 510;
-          }
-          else if (intButtonColumnWidth >= 765 && intButtonColumnWidth < 1020) {   // 3
-            textButtonHighWidth = 3;
-            textButtonLowWidth = intButtonColumnWidth - 765;
-          }
-          else if (intButtonColumnWidth >= 1020 && intButtonColumnWidth < 1275) {  // 4
-            textButtonHighWidth = 4;
-            textButtonLowWidth = intButtonColumnWidth - 1020;
-          }
-          else if (intButtonColumnWidth >= 1275 && intButtonColumnWidth < 1530) {  // 5
-            textButtonHighWidth = 5;
-            textButtonLowWidth = intButtonColumnWidth - 1275;
-          }
-          else if (intButtonColumnWidth >= 1530 && intButtonColumnWidth < 1785) {  // 6
-            textButtonHighWidth = 6;
-            textButtonLowWidth = intButtonColumnWidth - 1530;
-          }
-          else if (intButtonColumnWidth >= 1785 && intButtonColumnWidth < 2040) {  // 7
-            textButtonHighWidth = 7;
-            textButtonLowWidth = intButtonColumnWidth - 1785;
-          }
-          else if (intButtonColumnWidth >= 2040 && intButtonColumnWidth < 2295) {  // 8
-            textButtonHighWidth = 8;
-            textButtonLowWidth = intButtonColumnWidth - 2040;
-          }
-          else if (intButtonColumnWidth >= 2295 && intButtonColumnWidth <= 2550){  // 9
-            textButtonHighWidth = 9;
-            textButtonLowWidth = intButtonColumnWidth - 2295;
-          }
-          // '30' is the padding between the four button collums.
-          textButtonLowWidth = textButtonLowWidth + 30;
+          textBorder[12] = intButtonX;      // x
+          textBorder[13] = 0;
+          // y - The 20 buttons row uses 'intButtonY' = 100
+          textBorder[14] = 10; //50;
+          textBorder[15] = 0;
+
+          //windowLowWidth;      74
+          //windowHighWidth;      1
+          //intButtonColumnWidth = intButtonWidth * buttonColumns;
+
+// printf("  textBorder\n");
+
+          // textButtonLowWidth = (buttonXSpace * buttonColumns) - 10; // previously 'textButtonLowWidth * 30'
+          // Width of the text input window for 'textPolyfill' and 'textBorder'.
+          // 'intBinaryButtonColumnsWidthLowHigh' width of the button times 'buttonColumns' (4) number of button columns ...
+          //   + width of one button space '10' times 'buttonColumns' ( - 1).
+          textButtonLowPlus = (intBinaryButtonColumnsWidthLowHigh * buttonColumns) + (10 * (buttonColumns - 1));
           // Overflow to 'textButtonHighWidth' if the new padded sum exceeds 255.
-          if (textButtonLowWidth > 255) {
-            textButtonLowWidth = textButtonLowWidth - 255;
-            textButtonHighWidth = textButtonHighWidth + 1;
+          if (textButtonLowPlus < 256) {
+            textButtonLowWidth = textButtonLowPlus;
+            textButtonHighWidth = 0;
           }
-          // Opcode 70 input and display fill.
+          else if (textButtonLowPlus > 255 && textButtonLowPlus < 511) {
+            textButtonLowWidth = textButtonLowPlus - 255;
+            textButtonHighWidth = 1;
+          }
+          else if (textButtonLowPlus > 510 && textButtonLowPlus < 766) {
+            textButtonLowWidth = textButtonLowPlus - 510;
+            textButtonHighWidth = 2;
+          }
+          // ... todo overflow for screenSizeOne
+
+          // Input and display fill.
           textPolyfill[16] = textButtonLowWidth;
           textPolyfill[17] = textButtonHighWidth;
           textPolyfillWrite = write(sock, textPolyfill, sizeof(textPolyfill));
-
           textBorder[16] = textButtonLowWidth;
           textBorder[17] = textButtonHighWidth;
           textBorderWrite = write(sock, textBorder, sizeof(textBorder));
+  //printf("  right most  x %d\n", buttonBorder[20][12] + (buttonBorder[20][13] * 255) + buttonBorder[20][16] + (buttonBorder[20][17] * 255));
+//printf("  new border %d\n", intButtonXPlusLow + (intButtonXPlusHigh * 255) + intButtonWidth);
+  //printf("    textBorder  x %d\n", textBorder[12] + (textBorder[13] * 255) + textBorder[16] + (textBorder[17] * 255));
+
+
+
+
           //printf("i: %d  buttonText12XComparision: %d     buttonText[j][13]: %d    12\n", i, buttonText12XComparision, buttonText[j][13]);
           //printf("           subsetButtonText[12]: %d  subsetButtonText[13]: %d    12\n", subsetButtonText[12], subsetButtonText[13]);
           // Button borders and button text with one character 'write()'.
@@ -2830,6 +2873,11 @@ clearHistory[19] = 0;
             //                                    middle     +         i.e. -5
             //printf("  buttonText12XCountStart[i-1]  %d\n", buttonText12XCountStart[i-1]);
             buttonText12XStartCoordinate = buttonText[i][12] + buttonText12XCountStart[i-1];
+            buttonText13XStartCoordinate = buttonText[i][13];
+            if (buttonText12XStartCoordinate < 0) {
+              buttonText12XStartCoordinate = buttonText[i][12] + buttonText12XCountStart[i-1] + 255;
+              buttonText13XStartCoordinate = buttonText[i][13] - 1;
+            }
             //printf("buttonText12XStartCoordinate: %d\n", buttonText12XStartCoordinate);
             while (j < sizeof(charMultiButtonText)) {
               // Button characters > 1 from 'charMultiButtonText[j]' use the ' ' (ascii 32) space character as a
@@ -2839,23 +2887,16 @@ clearHistory[19] = 0;
                 j++;
                 break;
               }
+              //printf("  [%d] startCoord %d  %d\n", j, buttonText12XStartCoordinate, buttonText13XStartCoordinate);
               // X coordinate
-              subsetButtonText[12] = buttonText12XStartCoordinate;
-              subsetButtonText[13] = buttonText[i][13];
-              // The first overflow.
-              if (buttonText12XStartCoordinate > 255) {
-                subsetButtonText[12] = buttonText12XStartCoordinate - 255;
-                subsetButtonText[13] = 1;
-              }
-              // 'subsetButtonText[12]' remains i.e. '245-255' with 'subsetButtonText[13]' as '1' when
-              // 'buttonText12XStartCoordinate' is being subtracted through adding a negative 'buttonText12XCountStart'.
-                                              // why is it '10'? no idea
-              else if ((subsetButtonText[12] >= (255-10)) && (subsetButtonText[13] == 1) ) {
+              if (buttonText12XStartCoordinate < 256) {
                 subsetButtonText[12] = buttonText12XStartCoordinate;
-                subsetButtonText[13] = 0;
+                subsetButtonText[13] = buttonText13XStartCoordinate;
               }
-              //printf("subsetButtonText[12]: %d  subsetButtonText[13]: %d\n", subsetButtonText[12], subsetButtonText[13]);
-              //printf("charMultiButtonText[%d][%d]:  %c\n", i, j, charMultiButtonText[j]);
+              else if (buttonText12XStartCoordinate > 255 && buttonText12XStartCoordinate < 511) {
+                subsetButtonText[12] = buttonText12XStartCoordinate - 255;
+                subsetButtonText[13] = buttonText13XStartCoordinate + 1;
+              }
               // Y coordinate
               subsetButtonText[14] = buttonText[i][14];
               subsetButtonText[15] = buttonText[i][15];
@@ -3748,6 +3789,12 @@ clearHistory[19] = 0;
           printf("Resized buttons to 2.)\n");
         }
       }
+
+
+
+
+
+
       // Resize and redraw the buttons when the window is resized.
       //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
       //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4001,50 +4048,96 @@ clearHistory[19] = 0;
             // Accounts for overflow since unsigned char range is 0-255.
             // Each int coordinate is represented with two sequential bytes in the char[].
             // The X or horizontal coordinate.
+            // If the incrementing 'intButtonXPlus' exceeds 256, it overflows to the next element.
+            //printf("intButtonXPlus %d\n", intButtonXPlus);
+// minor todo: apply this
+// method to the height.
+            intButtonXPlusLow = intButtonXPlus;
             if (intButtonXPlus < 256) {
-              // Opcode '67' - button polyline
-              buttonBorder[i][12] = intButtonXPlus;
-              buttonBorder[i][13] = 0;
-              // Opcode '70' - button polygon
-              buttonPolyfill[i][12] = intButtonXPlus;
-              buttonPolyfill[i][13] = 0;
-              // Opcode 76 - button text - division is a power of two and avoids a nested loop.
-              // Overflow since it's adding half the length of the 'intButtonWidth'.
-              buttonText1213 = intButtonXPlus + (intButtonWidth / 2) - 6;
-              if (buttonText1213 > 255) {
-                buttonText[i][12] = buttonText1213 - 255;
-                buttonText[i][13] = 1;
-              }
-              else {
-                buttonText[i][12] = buttonText1213;
-                buttonText[i][13] = 0;
-              }
+              intButtonXPlusLow = intButtonXPlus;
+              intButtonXPlusHigh = 0;
             }
-            else {
-              // If the incrementing 'intButtonXPlus' exceeds 256, it overflows to the next element using division.
-              // i.e. buttonBorder[i][12] = 'value'; // below 256
-              //      buttonBorder[i][13] = 'value' * 256;
-              intButtonXPlusRemainder = intButtonXPlus % 256;
-              intButtonXPlusDivision = intButtonXPlus / 256;
-              //printf("intButtonXPlusRemainder %d = intButtonXPlus %d  %  256 \n\n", intButtonXPlusRemainder, intButtonXPlus);
-              //printf("intButtonXPlusDivision %d = intButtonXPlus %d  /  256 \n\n", intButtonXPlusDivision, intButtonXPlus);
-              // Opcode '67' - button polyline
-              buttonBorder[i][12] = intButtonXPlusRemainder;
-              buttonBorder[i][13] = intButtonXPlusDivision;
-              // Opcode '70' - button polygon
-              buttonPolyfill[i][12] = intButtonXPlusRemainder;
-              buttonPolyfill[i][13] = intButtonXPlusDivision;
-              // Opcode 76 - button text - division is a power of two and avoids a nested loop.
-              // Overflow since it's adding half the length of the 'intButtonWidth'.
-              buttonText1213 = intButtonXPlusRemainder + (intButtonWidth / 2) - 6;
-              if (buttonText1213 > 255) {
-                buttonText[i][12] = buttonText1213 - 255;
-                buttonText[i][13] = intButtonXPlusDivision + 1;
-              }
-              else {
-                buttonText[i][12] = buttonText1213;
-                buttonText[i][13] = intButtonXPlusDivision;
-              }
+            else if (intButtonXPlus > 255 && intButtonXPlus < 511) {
+              intButtonXPlusLow = intButtonXPlus - 255;
+              intButtonXPlusHigh = 1;
+            }
+            else if (intButtonXPlus > 510 && intButtonXPlus < 766) {
+              intButtonXPlusLow = intButtonXPlus - 510;
+              intButtonXPlusHigh = 2;
+            }
+            // ...
+            // not neccesary for 'screenSizeZero'
+            /*
+            else if (intButtonXPlus > 765 && intButtonXPlus < 1021) {
+              intButtonXPlusLow = intButtonXPlus - 765;
+              intButtonXPlusHigh = 3;
+            }
+            else if (intButtonXPlus > 1020 && intButtonXPlus < 1276) {
+              intButtonXPlusLow = intButtonXPlus - 1020;
+              intButtonXPlusHigh = 4;
+            }
+            else if (intButtonXPlus > 1275 && intButtonXPlus < 1531) {
+              intButtonXPlusLow = intButtonXPlus - 1275;
+              intButtonXPlusHigh = 5;
+            }
+            else if (intButtonXPlus > 1530 && intButtonXPlus < 1786) {
+              intButtonXPlusLow = intButtonXPlus - 1530;
+              intButtonXPlusHigh = 6;
+            }
+            else if (intButtonXPlus > 1785 && intButtonXPlus < 2041) {
+              intButtonXPlusLow = intButtonXPlus - 1785;
+              intButtonXPlusHigh = 7;
+            }
+            else if (intButtonXPlus > 2040 && intButtonXPlus < 2296) {
+              intButtonXPlusLow = intButtonXPlus - 2040;
+              intButtonXPlusHigh = 8;
+            }
+            else if (intButtonXPlus > 2295 && intButtonXPlus < 2550) {
+              intButtonXPlusLow = intButtonXPlus - 2295;
+              intButtonXPlusHigh = 9;
+            }
+            */
+
+            //printf("intButtonXPlusRemainder %d = intButtonXPlus %d  %  256 \n\n", intButtonXPlusRemainder, intButtonXPlus);
+            //printf("intButtonXPlusDivision %d = intButtonXPlus %d  /  256 \n\n", intButtonXPlusDivision, intButtonXPlus);
+            // Opcode '67' - button polyline
+            buttonBorder[i][12] = intButtonXPlusLow;
+            buttonBorder[i][13] = intButtonXPlusHigh;
+            // Opcode '70' - button polygon
+            buttonPolyfill[i][12] = intButtonXPlusLow;
+            buttonPolyfill[i][13] = intButtonXPlusHigh;
+// overflow for 'screenSizeOne'
+            // Opcode 76 - button text - division is a power of two and avoids a nested loop.
+            // overflow for 'screenSizeOne'.
+            buttonText1213 = intButtonXPlus + (intButtonWidth / 2) - 6;
+            if (buttonText1213 < 256) {
+              buttonText[i][12] = buttonText1213;
+              buttonText[i][13] = 0;
+            }
+            else if (buttonText1213 > 255 && buttonText1213 < 511) {
+              buttonText[i][12] = buttonText1213 - 255;
+              buttonText[i][13] = 1;
+            }
+            else if (buttonText1213 > 510 && buttonText1213 < 766) {
+              buttonText[i][12] = buttonText1213 - 510;
+              buttonText[i][13] = 2;
+            }
+
+            // Calculates the X limit border for the '20' buttons using the first width 'intButtonWidth' or 'buttonBorder[1][16]'.
+            // Mouse click input is defined in the while (1) loop and formatted
+            // as a 2 byte overflow since 'read()' uses 'char[]'.
+// overflow for 'screenSizeOne'
+            if ((intButtonXPlus + intButtonWidth) < 256) {
+              buttonBorderXXYY[k] = intButtonXPlus + intButtonWidth;
+              buttonBorderXXYY[k + 1] = 0;
+            }
+            else if ((intButtonXPlus + intButtonWidth) > 255 && (intButtonXPlus + intButtonWidth) < 511) {
+              buttonBorderXXYY[k] = (intButtonXPlus + intButtonWidth) - 255;
+              buttonBorderXXYY[k + 1] = 1;
+            }
+            else if ((intButtonXPlus + intButtonWidth) > 510 && (intButtonXPlus + intButtonWidth) < 766) {
+              buttonBorderXXYY[k] = (intButtonXPlus + intButtonWidth) - 510;
+              buttonBorderXXYY[k + 1] = 2;
             }
             // The Y or vertical coordinate is calculated identical to the X.
             if (intButtonY < 256) {
@@ -4085,29 +4178,6 @@ clearHistory[19] = 0;
                 buttonText[i][15] = intButtonYDivision;
               }
             }
-            //printf("low\nx buttonBorder[%d][12]: %d buttonBorder[%d][13]: %d\n", i, buttonBorder[i][12], i, buttonBorder[i][13]);
-            //printf("y buttonBorder[%d][14]: %d buttonBorder[%d][15]: %d\n\n", i, buttonBorder[i][14], i, buttonBorder[i][15]);
-            // Calculates the X limit border for the '20' buttons using the first width 'intButtonWidth' or 'buttonBorder[1][16]'.
-            // Mouse click input is defined in the while (1) loop and formatted
-            // as a 2 byte overflow since 'read()' uses 'char[]'.
-              // X [24] and [25]
-              // Y [26] and [27]
-            // if '[12] + width' is > 255, add overflow to '[13]'.
-              // useful if you resize the initial window.
-            // The logic is similar to the 2 byte for one int from above for 'buttonBorder[i][12]-[15]'.
-            if ((buttonBorder[i][12] + intButtonWidth) > 255) {
-              buttonBorderXDivision = (buttonBorder[i][12] + intButtonWidth) / 255;
-              buttonBorderXRemainder = (buttonBorder[i][12] + intButtonWidth) % 255;
-              buttonBorderX12 = buttonBorderXRemainder;
-              buttonBorderX13 = buttonBorder[i][13] + buttonBorderXDivision;
-            }
-            else {
-              buttonBorderX12 = buttonBorder[i][12] + intButtonWidth;
-              buttonBorderX13 = buttonBorder[i][13];
-              //printf("buttonBorderX12 %d = buttonBorder[%d][12] %d + intButtonWidth %d;\n", buttonBorderX12, i, buttonBorder[i][12], intButtonWidth);
-            }
-            buttonBorderXXYY[k] = buttonBorderX12;
-            buttonBorderXXYY[k + 1] = buttonBorderX13;
             //printf("high\nx buttonBorderXXYY[%d]: %d buttonBorderXXYY[%d+1]: %d\n", k, buttonBorderXXYY[k], k, buttonBorderXXYY[k+1]);
             // Calculates the Y limit border for the '20' buttons using the dimensions plus the first height 'intButtonHeight' or 'buttonBorder[1][16]'.
             if ((buttonBorder[i][14] + intButtonHeight) > 255) {
@@ -4122,6 +4192,11 @@ clearHistory[19] = 0;
             }
             buttonBorderXXYY[k + 2] = buttonBorderY14;
             buttonBorderXXYY[k + 3] = buttonBorderY15;
+
+
+
+
+
             //printf("y buttonBorderXXYY[%d+2]: %d buttonBorderXXYY[%d+3]: %d\n\n", k, buttonBorderXXYY[k+2], k, buttonBorderXXYY[k+3]);
             // Assign default values from 0-19 excluding 12-15 since those were previously calculated.
             buttonBorder[i][0] = 67;
@@ -4190,72 +4265,53 @@ clearHistory[19] = 0;
           // 6) 70 polygon fill.
           textPolyfill[12] = intButtonX;
           textPolyfill[13] = 0;
-          textPolyfill[14] = 50;
+          textPolyfill[14] = 10; //50;
           textPolyfill[15] = 0;
           // 6) 67 'borderRectangle' - rectangle outline.
           // Input and display box.
           textBorder[12] = intButtonX;      // x
           textBorder[13] = 0;
           // y - The 20 buttons row uses 'intButtonY' = 100
-          textBorder[14] = 50;
+          textBorder[14] = 10; //50;
           textBorder[15] = 0;
+
           //windowLowWidth;      74
           //windowHighWidth;      1
-          intButtonColumnWidth = intButtonWidth * buttonColumns;
-          // Convert 'intButtonColumnWidth' to width low and high for the text input box 'textBorder' packet 'write()'.
-          if (intButtonColumnWidth >= 75 && intButtonColumnWidth < 255) {          // 0
-            textButtonHighWidth = 0;
-            textButtonLowWidth = intButtonColumnWidth;
-          }
-          else if (intButtonColumnWidth >= 255 && intButtonColumnWidth < 510) {    // 1
-            textButtonHighWidth = 1;
-            textButtonLowWidth = intButtonColumnWidth - 255;
-          }
-          else if (intButtonColumnWidth >= 510 && intButtonColumnWidth < 765) {    // 2
-            textButtonHighWidth = 2;
-            textButtonLowWidth = intButtonColumnWidth - 510;
-          }
-          else if (intButtonColumnWidth >= 765 && intButtonColumnWidth < 1020) {   // 3
-            textButtonHighWidth = 3;
-            textButtonLowWidth = intButtonColumnWidth - 765;
-          }
-          else if (intButtonColumnWidth >= 1020 && intButtonColumnWidth < 1275) {  // 4
-            textButtonHighWidth = 4;
-            textButtonLowWidth = intButtonColumnWidth - 1020;
-          }
-          else if (intButtonColumnWidth >= 1275 && intButtonColumnWidth < 1530) {  // 5
-            textButtonHighWidth = 5;
-            textButtonLowWidth = intButtonColumnWidth - 1275;
-          }
-          else if (intButtonColumnWidth >= 1530 && intButtonColumnWidth < 1785) {  // 6
-            textButtonHighWidth = 6;
-            textButtonLowWidth = intButtonColumnWidth - 1530;
-          }
-          else if (intButtonColumnWidth >= 1785 && intButtonColumnWidth < 2040) {  // 7
-            textButtonHighWidth = 7;
-            textButtonLowWidth = intButtonColumnWidth - 1785;
-          }
-          else if (intButtonColumnWidth >= 2040 && intButtonColumnWidth < 2295) {  // 8
-            textButtonHighWidth = 8;
-            textButtonLowWidth = intButtonColumnWidth - 2040;
-          }
-          else if (intButtonColumnWidth >= 2295 && intButtonColumnWidth <= 2550){  // 9
-            textButtonHighWidth = 9;
-            textButtonLowWidth = intButtonColumnWidth - 2295;
-          }
-          // '30' is the padding between the four button collums.
-          textButtonLowWidth = textButtonLowWidth + 30;
+          //intButtonColumnWidth = intButtonWidth * buttonColumns;
+
+// printf("  textBorder\n");
+
+          // textButtonLowWidth = (buttonXSpace * buttonColumns) - 10; // previously 'textButtonLowWidth * 30'
+          // Width of the text input window for 'textPolyfill' and 'textBorder'.
+          // 'intBinaryButtonColumnsWidthLowHigh' width of the button times 'buttonColumns' (4) number of button columns ...
+          //   + width of one button space '10' times 'buttonColumns' ( - 1).
+          textButtonLowPlus = (intBinaryButtonColumnsWidthLowHigh * buttonColumns) + (10 * (buttonColumns - 1));
           // Overflow to 'textButtonHighWidth' if the new padded sum exceeds 255.
-          if (textButtonLowWidth > 255) {
-            textButtonLowWidth = textButtonLowWidth - 255;
-            textButtonHighWidth = textButtonHighWidth + 1;
+          if (textButtonLowPlus < 256) {
+            textButtonLowWidth = textButtonLowPlus;
+            textButtonHighWidth = 0;
           }
+          else if (textButtonLowPlus > 255 && textButtonLowPlus < 511) {
+            textButtonLowWidth = textButtonLowPlus - 255;
+            textButtonHighWidth = 1;
+          }
+          else if (textButtonLowPlus > 510 && textButtonLowPlus < 766) {
+            textButtonLowWidth = textButtonLowPlus - 510;
+            textButtonHighWidth = 2;
+          }
+          // ... todo overflow for screenSizeOne
+
           // Input and display fill.
           textPolyfill[16] = textButtonLowWidth;
           textPolyfill[17] = textButtonHighWidth;
           textPolyfillWrite = write(sock, textPolyfill, sizeof(textPolyfill));
           textBorder[16] = textButtonLowWidth;
           textBorder[17] = textButtonHighWidth;
+
+ //printf("  right most  x %d\n", buttonBorder[20][12] + (buttonBorder[20][13] * 255) + buttonBorder[20][16] + (buttonBorder[20][17] * 255));
+//printf("  new border %d\n", intButtonXPlusLow + (intButtonXPlusHigh * 255) + intButtonWidth);
+ //printf("    textBorder  x %d\n", textBorder[12] + (textBorder[13] * 255) + textBorder[16] + (textBorder[17] * 255));
+
           // Button low height. The padding to the first row of 20 input buttons.
           //textBorder[18] = 30;
           //textBorder[19] = 0;
@@ -4298,6 +4354,11 @@ clearHistory[19] = 0;
             //                                    middle     +         i.e. -5
             //printf("  buttonText12XCountStart[i-1]  %d\n", buttonText12XCountStart[i-1]);
             buttonText12XStartCoordinate = buttonText[i][12] + buttonText12XCountStart[i-1];
+            buttonText13XStartCoordinate = buttonText[i][13];
+            if (buttonText12XStartCoordinate < 0) {
+              buttonText12XStartCoordinate = buttonText[i][12] + buttonText12XCountStart[i-1] + 255;
+              buttonText13XStartCoordinate = buttonText[i][13] - 1;
+            }
             //printf("buttonText12XStartCoordinate: %d\n", buttonText12XStartCoordinate);
             while (j < sizeof(charMultiButtonText)) {
               // Button characters > 1 from 'charMultiButtonText[j]' use the ' ' (ascii 32) space character as a
@@ -4307,23 +4368,17 @@ clearHistory[19] = 0;
                 j++;
                 break;
               }
+              //printf("  [%d] startCoord %d  %d\n", j, buttonText12XStartCoordinate, buttonText13XStartCoordinate);
               // X coordinate
-              subsetButtonText[12] = buttonText12XStartCoordinate;
-              subsetButtonText[13] = buttonText[i][13];
-              // The first overflow.
-              if (buttonText12XStartCoordinate > 255) {
-                subsetButtonText[12] = buttonText12XStartCoordinate - 255;
-                subsetButtonText[13] = 1;
-              }
-              // 'subsetButtonText[12]' remains i.e. '245-255' with 'subsetButtonText[13]' as '1' when
-              // 'buttonText12XStartCoordinate' is being subtracted through adding a negative 'buttonText12XCountStart'.
-                                              // why is it '10'? no idea
-              else if ((subsetButtonText[12] >= (255-10)) && (subsetButtonText[13] == 1) ) {
+              if (buttonText12XStartCoordinate < 256) {
                 subsetButtonText[12] = buttonText12XStartCoordinate;
-                subsetButtonText[13] = 0;
+                subsetButtonText[13] = buttonText13XStartCoordinate;
               }
-              //printf("subsetButtonText[12]: %d  subsetButtonText[13]: %d\n", subsetButtonText[12], subsetButtonText[13]);
-              //printf("charMultiButtonText[%d][%d]:  %c\n", i, j, charMultiButtonText[j]);
+              else if (buttonText12XStartCoordinate > 255 && buttonText12XStartCoordinate < 511) {
+                subsetButtonText[12] = buttonText12XStartCoordinate - 255;
+                subsetButtonText[13] = buttonText13XStartCoordinate + 1;
+              }
+              //printf("  %c[%d] %d %d\n", charMultiButtonText[j], j, subsetButtonText[12], subsetButtonText[13]);
               // Y coordinate
               subsetButtonText[14] = buttonText[i][14];
               subsetButtonText[15] = buttonText[i][15];
