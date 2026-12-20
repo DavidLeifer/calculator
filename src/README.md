@@ -8,14 +8,13 @@
 
   - Slide out history window with scroll wheel and click.
 
-  - Click adds historical answer to 'charKeyInput[0-2]' with '\0' and awaits for more arithmatic.
+  - Click historical answer and add to input window for more arithmatic.
+
+  - Clear history window with button.
 
 - New GUI bugs:
 
-  - Previous calculation disappears from input window when more numbers are added.
-
-  - Minor bug - historyWindow scrollButton randomly draws below the background when calculations (n): 4 > n < 8.
-    - Probably from the historyWindow 'write()' when 'Enter' is pressed  ' else if (keyInput == 61) {} '
+  - Previous calculation disappears from input window when historical numbers are added.
 
 ### Index
 
@@ -25,19 +24,13 @@
 
 [Miscellaneous notes](#miscellaneous-notes)
 
+[Full specifications](#full-specifications)
+
 [Version history](#version-history)
 
 ### Short todo
 
-In progress: GUI feature - clear history window with button.
-
-- 0.) Clear history button in window.
-
-  - a.) Reduce history window number of calculations from 8 to 7.
-
-  - b.) Clear history button 'clear'.
-
-  - c.) if (clearHistoryButton == 1) { charKeyInputAnswer[0-n] = '\0';} .
+In progress: y-coordinate overflow and the screenSize change.
 
 - 1.) y-coordinate overflow and the screenSize change.
 
@@ -287,7 +280,25 @@ used to get resized several times without calloc() when removing characters but 
 
 ```
 
-### Version History
+### Full specifications
+
+RaspberryPi 4b aarch64
+
+Debian GNU/Linux 12 (bookworm)
+
+X.Org X Server 1.21.1.7
+
+X Protocol Version 11, Revision 0
+
+- X11 is not used in most linux distributions by default and might be discontinued.
+
+Operating system workflow:
+
+1. Install debian or ubuntu server command line (headless - no GUI) from the official imager.
+
+2. Install X11.
+
+### Version history
 
 YYYYDDMMTTTT - Version     - Feature
 
@@ -315,5 +326,3 @@ YYYYDDMMTTTT - Version     - Feature
 
 
 ...
-
-
