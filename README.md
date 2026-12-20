@@ -1,10 +1,16 @@
 # calculator
 
-Calculator written using C and without bitwise operators and integer arrays.
+
+
+Calculator written using C without bitwise operators and integer arrays.
+
+
 
 ### Index
 
-- [Version Log](./src/README.md)
+- [Computer Science Projects](./COURSES.md)
+
+- [Version log](./src/README.md)
 
   - Contains todo and issue list.
 
@@ -22,31 +28,19 @@ Calculator written using C and without bitwise operators and integer arrays.
 
   - [2.) Graphical user interface (GUI)](#2-graphical-user-interface-gui)
 
+
+
 ### Specifications
 
-RaspberryPi 4b aarch64
+aarch64
 
-Debian GNU/Linux 12 (bookworm)
+Debian (bookworm)
 
 X.Org X Server 1.21.1.7
 
 X Protocol Version 11, Revision 0
 
 - X11 is not used in most linux distributions by default and might be discontinued.
-
-Operating system workflow:
-
-1. Install debian or ubuntu server command line (headless - no GUI) from the official imager.
-
-2. Install X11.
-
-Read about the computer:
-
-- [RaspberryPi Documentation](https://www.raspberrypi.com/documentation/computers/os.html)
-
-- Google: 'university machine organization and assembly class'
-
-- Learn 'C' syntax
 
 
 
