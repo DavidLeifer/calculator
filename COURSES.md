@@ -2,6 +2,12 @@
 
 
 
+### Index
+
+
+
+[Prerequisites](#prerequisites)
+
 [0.) X11 server connection](#0-x11-server-connection)
 
 [1.) Button layout](#1-button-layout)
@@ -20,9 +26,19 @@
 
 
 
+### Prerequisites
+
+- Statistics, 'Python' syntax, and numpy.
+
+- [RaspberryPi Documentation](https://www.raspberrypi.com/documentation/computers/os.html)
+
+- Google: 'university machine organization and assembly class'.
+
+- Learn 'C' syntax.
+
+
+
 ### 0.) X11 server connection
-
-
 
 - 'write()' and 'read()' functions from '/sys/' folder to make a window.
 
