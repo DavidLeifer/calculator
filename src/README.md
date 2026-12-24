@@ -1,20 +1,38 @@
-# Version 0.09 Log
+# Version Log
 
 - Also called 'VERSION_LOG.md'.
 
 [Main README](../README.md)
 
-- What's new?
+# 0.10
 
-  - Slide out history window with scroll wheel and click.
-
-  - Click historical answer and add to input window for more arithmatic.
+- New feature:
 
   - Clear history window with button.
 
-- New GUI bugs:
+  - Improved button, text input, and history window coordinates for both screen sizes.
 
-  - Previous calculation disappears from input window when historical numbers are added.
+- Steps to recreate GUI bug:
+
+  - 0) User enters > 7 calculations.
+
+  - 1) User scrolls up and clicks on a historical calculation.
+
+    - Bug: 'scrollM' resets > 0 and returns to bottom of scroll wheel.
+
+# 0.09
+
+- Rewrote the calculation step '='.
+
+- New GUI features:
+
+  - Slide out history window with scroll wheel, click scrollbacgkround, and click to drag.
+
+  - Click historical answer and add to input window for more arithmatic.
+
+- New GUI bug:
+
+  - Previous calculation disappears from input window when clicking anywhere or resizing.
 
 ### Index
 
@@ -30,23 +48,110 @@
 
 ### Short todo
 
-In progress: y-coordinate overflow and the screenSize change.
+- template
 
-- 1.) y-coordinate overflow and the screenSize change.
+// y coordinate overflow
+if (j < 256 ) {
+  historyWindowBorder[16] = j;
+  historyWindowBorder[17] = 0;
+}
+else if ( j > 255 && j < 511 ) {
+  historyWindowBorder[16] = j - 255;
+  historyWindowBorder[17] = 1;
+}
+else if ( j > 510 && j < 766 ) {
+  historyWindowBorder[16] = j - 510;
+  historyWindowBorder[17] = 2;
+}
+else if ( j > 765 && j < 1021 ) {
+  historyWindowBorder[16] = j - 765;
+  historyWindowBorder[17] = 3;
+}
+else if ( j > 1020 && j < 1276 ) {
+  historyWindowBorder[16] = j - 1020;
+  historyWindowBorder[17] = 4;
+}
+else if ( j > 1275 && j < 1531 ) {
+  historyWindowBorder[16] = j - 1275;
+  historyWindowBorder[17] = 5;
+}
+else if ( j > 1530 && j < 1786 ) {
+  historyWindowBorder[16] = j - 1530;
+  historyWindowBorder[17] = 6;
+}
+else if ( j > 1785 && j < 2041 ) {
+  historyWindowBorder[16] = j - 1785;
+  historyWindowBorder[17] = 7;
+}
+else if ( j > 2040 && j < 2296 ) {
+  historyWindowBorder[16] = j - 2040;
+  historyWindowBorder[17] = 8;
+}
+else if ( j > 2295 && j < 2551 ) {
+  historyWindowBorder[16] = j - 2295;
+  historyWindowBorder[17] = 9;
+}
 
-  - a.) Resize text input window.
 
-  - b.) Resize and reposition history input window button.
+In progress: history window - y-coordinate overflow and the screenSize change.
 
-    - i.) 'screenSizeOne' copy window 'write()' to eventCode 22 and 12 if (historyCheck == 0).
+- bug0: add numbers over history window ht, scroll up and down, resize,
+      - add more numbers -> old number is above history window
 
-    - ii.) 'screenSizeOne' -> drop down history window.
+- -1.) less arithmatic, code, and file size reduction might occur using the
+      - largest coordinate and subtracting with an underflow.
+      - its currently .5 mb and about a gb of ram to compile
+        - im not sure if less arithmatic is improvement since the numbers are < 2000
 
-- 2.) Extract previous 12 calculations from .log file <- used when restarting application.
+
+////////
+- 0.) screenSize change.
+
+- reposition new not indented code.
+
+- search 'bookmark'
+
+todo 0 - screenCheckZero cp -> screenCheckOne :: 'buttonBorder' -> 'buttonBorderOne'
+
+  - 'screenSizeOne' -> might use a drop down history window.
+
+  - bookmark0 - eventCode12 - cp -> screenCheckWidthOne
+  - bookmark1 - eventCode 22 - cp -> screenCheckWidthOne
+
+  - bookmark click 4 'scrollBackgroundPolyfill'
+  - eventCode == 5 - //bookmark scrollButton and background click       - commented out
+
+...
+  - bookmark - button click 4                         aka historyCheck == 0 slide in
+    - third button column doesn't write
+  - bookmark button click 4 slide out                                  == 1 slide out
+  - bookmark click 4 button 4 or 5
+...
+
+  - // Drag scroll wheel along the background rectangle 'scrollBackgroundPolyfill'.
+    - eventCode == 6
+
+  - bookmark - clearHistoryWindow hover event 6
+
+  - bookmark 3 b - - screenCheckZero cp -> screenCheckOne
+    - the button is anchored and 'screenCheckZero' and 'one' are after the polylines
+  - bookmark 3 event 6 - standard 'scrollM' increment
+  - bookmark4 - else if (keyInput == 61) { - cp -> screenCheckOne
+
+////
+todo 1
+
+  - //bookmark text input window input resize 22
+    - input overflow
+
+
+
+
+- 1.) Extract previous 12 calculations from .log file <- used when restarting application.
 
   - a.) 'write()' to history window.
 
-  - b.) Documentation - "How to extract historical calculations?" (Answer: look at .log file).
+  - b.) Documentation - "How to extract deleted historical calculations?" (Answer: look at .log file).
 
 Next GUI feature:
 
@@ -66,7 +171,7 @@ Next arithmatic feature:
 
   - a.) Split - i.e. ((((1+10) / 2) * 3) - 1).
 
-            - Multiply, divide, add, subtract - prevent the input window 'write()' until the calculation concludes.
+    - Multiply, divide, add, subtract - prevent the input window 'write()' until the calculation concludes.
 
 ### Long todo
 
@@ -145,23 +250,22 @@ GUI issues
 
   - Text buttons - 'screenCheckZero' and sometimes 'screenCheckOne' multiple characters don't resize with the window.
 
+    - probably from not having 'eventCode == 5'.
+
   - Initial screensize '0' and 'eventCode == 12' buttons are off by several coordinates.
 
   - minor todo - ~20260801 - 'errorCode == 12' succeeds within 1 or 2. Should probably use a 'iteration' counter.
 
 - Text input window issues.
 
-      - After calculation, 'del' removes the entire string -> move to the history window
-
-      - Starting '0' is removed when the screen resizes.
-
-  - Input error i.e. '1 + ' and 'enter' returns 'a' <- should be nothing
-
-  - Pressing 'Enter' after the '0' and '1' character elements without '=' or '-' resets the character array.
+  - Input error i.e. '1 ' and 'enter' returns 'a' <- should be nothing.
 
 GUI features
 
-  - Change the non-integer button color and '=' button color
+  - minor todo: button y and height use division
+  - and text input window spacing is inconsistent.
+
+  - Change the non-integer button color and '=' button color.
 
   - Replace button polygons with points and polylines.
 
