@@ -2807,7 +2807,6 @@ int buttonTextOne13XStartCoordinate = 0;
 
 /////////////////////////////
 /////////////////////////////
-// Doesn't work with 'eventCode == 6' button hover.
           // Multiple characters for buttons 1 and 2 are written through resizing the x coordinate.
           buttonText12XStartCoordinate = 0;
           // The space between characters.
@@ -2864,6 +2863,360 @@ int buttonTextOne13XStartCoordinate = 0;
 /////////////////////////////
 /////////////////////////////
 
+//bookmark0 - eventCode12
+          if (historyCheck == 1) {
+            // Redefine the 'clearArea' opcode 61 packet to the current specifications.
+            // XY coordinates.
+            clearArea[8] = historyButton[12];
+            clearArea[9] = historyButton[13];
+            clearArea[10] = historyButton[14];
+            clearArea[11] = historyButton[15];
+            // Width and height.
+            clearArea[12] = historyButton[16];
+            clearArea[13] = historyButton[17];
+            clearArea[14] = historyButton[18];
+            clearArea[15] = historyButton[19];
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+            //printf("write the history button\n");
+
+              //historyButtonPolyfill[8] = gcID.one + gcIDSix;
+            historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+            borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
+            // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
+            i = 0;      // x
+            m = 10;     // radius
+            j = m;      // y = R (radius)
+            k = 1 - j;  // P = 1 - R
+            // The loop draws points 0-j at the same time for each 1/8 of the circle.
+            // Offset centers the circle.
+            xOffset = 12;
+            yOffset = 12;
+
+            while (i <= j) {
+              // Visually starts drawing at the bottom of the circle since
+              // screen coordinates 'y' are drawn upside down but it's the
+              // top of the circle mathematically.
+              if (k < 0) {
+                k = k + ((2 * i) + 1);
+              }
+              else if (k >= 0) {
+                j--;
+                k = k + ((2 * (i - j)) + 1);
+              }
+              //printf("x %d  y %d  p %d\n", i, j, k);
+              //printf("i %d\n", i);
+              // They are numbered clockwise.
+              // 1) (x, -y)
+              polyPoint[12] = (historyButton[12] + xOffset) + i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = historyButton[14] + yOffset - j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // These two arcs are not skipped
+              // 2) (y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) + j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - i;
+              polyPoint[15] = historyButton[15];
+              //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 3) (y, x)
+              polyPoint[12] = (historyButton[12] + xOffset) + j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + i;
+              polyPoint[15] = historyButton[15];
+              //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+
+              // 'write()' the arrow using the last coordinate of the third 1/8.
+              if (i == j) {
+                // First point.
+                polyLine[12] = polyPoint[12] - 2;
+                polyLine[13] = polyPoint[13];
+                polyLine[14] = polyPoint[14] - 2;
+                polyLine[15] = polyPoint[15];
+                // Second point.
+                polyLine[16] = polyPoint[12] + 1;
+                polyLine[17] = polyPoint[13];
+                polyLine[18] = polyPoint[14] - 5;
+                polyLine[19] = polyPoint[15];
+                // Third point.
+                polyLine[20] = polyPoint[12] + 3;
+                polyLine[21] = polyPoint[13];
+                polyLine[22] = polyPoint[14] - 1;
+                polyLine[23] = polyPoint[15];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              }
+
+              // 4) (x, y)
+              polyPoint[12] = (historyButton[12] + xOffset) + i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 5) (-x, y)
+              polyPoint[12] = (historyButton[12] + xOffset) - i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 6) (-y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) - j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + i;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 7) (-y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) - j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - i;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 8) (-x, -y)
+              polyPoint[12] = (historyButton[12] + xOffset) - i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              i++;
+            }
+            // gcIDSeven; - smaller font.
+            // 'write()' the 'h'.
+            historyText[12] = historyButton[12] + 7;                   // X
+            historyText[13] = historyButton[13];
+            historyText[14] = historyButton[14] + 18;                   // + 22.5; // Y
+            historyText[15] = historyButton[15];
+            historyText[16] = 1;                                   // length of the string
+            historyText[17] = 0;                                   // horizontal shift between characters
+            historyText[18] = 'h';                                 // The text strings (STRING8).
+            historyText[19] = 0;
+            buttonTextWrite = write(sock, historyText, sizeof(historyText));
+          }
+          else if (historyCheck == 0) {
+            // Clear the previous button symbol.
+            // XY coordinates.
+            clearArea[8] = historyButton[12];
+            clearArea[9] = historyButton[13];
+            clearArea[10] = historyButton[14];
+            clearArea[11] = historyButton[15];
+            // Width and height.
+            clearArea[12] = historyButton[16];
+            clearArea[13] = historyButton[17];
+            clearArea[14] = historyButton[18];
+            clearArea[15] = historyButton[19];
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+              //historyButtonPolyfill[8] = gcID.one + gcIDSix;
+            historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+            borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
+            // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
+            i = 0;      // x
+            m = 10;     // radius
+            j = m;      // y = R (radius)
+            k = 1 - j;  // P = 1 - R
+            // The loop draws points 0-j at the same time for each 1/8 of the circle.
+            // Offset centers the circle.
+
+            xOffset = 12;
+            yOffset = 12;
+
+            while (i <= j) {
+              // Visually starts drawing at the bottom of the circle since
+              // screen coordinates 'y' are drawn upside down but it's the
+              // top of the circle mathematically.
+              if (k < 0) {
+                k = k + ((2 * i) + 1);
+              }
+              else if (k >= 0) {
+                j--;
+                k = k + ((2 * (i - j)) + 1);
+              }
+              //printf("x %d  y %d  p %d\n", i, j, k);
+              //printf("i %d\n", i);
+              // The 1/8 arcs are numbered clockwise and
+              // these arcs are skipped:
+              //   2) (y, -x)
+              //   3) (y, x)
+              //   6) (-y, -x)
+              //   7) (-y, -x)
+
+              // 'write()' the horizontal lines using the first
+              // point from 1-8 and 4-5. The third point is repeated
+              // to reuse 'polyLine' char[] from the history button.
+              if (i == 5) {
+                // 1) (x, -y)
+                // First point.
+                polyLine[12] = (historyButton[12] + xOffset) + i;
+                polyLine[13] = historyButton[13];
+                polyLine[14] = (historyButton[14] + yOffset) - j;
+                polyLine[15] = historyButton[15];
+                // 8) (-x, -y)
+                // Second point.
+                polyLine[16] = (historyButton[12] + xOffset) - i;
+                polyLine[17] = historyButton[13];
+                polyLine[18] = (historyButton[14] + yOffset) - j;
+                polyLine[19] = historyButton[15];
+                // Third point.
+                polyLine[20] = polyLine[16];
+                polyLine[21] = polyLine[17];
+                polyLine[22] = polyLine[18];
+                polyLine[23] = polyLine[19];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                // 4) (x, y)
+                // First point.
+                polyLine[12] = (historyButton[12] + xOffset) + i;
+                polyLine[13] = historyButton[13];
+                polyLine[14] = (historyButton[14] + yOffset) + j;
+                polyLine[15] = historyButton[15];
+                // 5) (-x, y)
+                // Second point.
+                polyLine[16] = (historyButton[12] + xOffset) - i;
+                polyLine[17] = historyButton[13];
+                polyLine[18] = (historyButton[14] + yOffset) + j;
+                polyLine[19] = historyButton[15];
+                // Third point.
+                polyLine[20] = polyLine[16];
+                polyLine[21] = polyLine[17];
+                polyLine[22] = polyLine[18];
+                polyLine[23] = polyLine[19];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              }
+              // 'write()' the 1/8 corners for 1,4,5,8 and
+              // vertical and horizontal lines.
+              if (i > 4) {
+                // 1) (x, -y)
+                polyPoint[12] = (historyButton[12] + xOffset) + i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 1 and 4 right vertical line coordinate 'write()'.
+                if (i == j) {
+                  // First point.
+                  polyLine[12] = polyPoint[12];
+                  polyLine[13] = polyPoint[13];
+                  polyLine[14] = polyPoint[14];
+                  polyLine[15] = polyPoint[15];
+                }
+                // 4) (x, y)
+                polyPoint[12] = (historyButton[12] + xOffset) + i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 1 and 4 right vertical line coordinate 'write()' uses the last coordinate.
+                if (i == j) {
+                  // Second point.
+                  polyLine[16] = polyPoint[12];
+                  polyLine[17] = polyPoint[13];
+                  polyLine[18] = polyPoint[14];
+                  polyLine[19] = polyPoint[15];
+                  // Third point.
+                  polyLine[20] = polyPoint[12];
+                  polyLine[21] = polyPoint[13];
+                  polyLine[22] = polyPoint[14];
+                  polyLine[23] = polyPoint[15];
+                  polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                }
+                // 5) (-x, y)
+                polyPoint[12] = (historyButton[12] + xOffset) - i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 5 and 8 left vertical line coordinate 'write()'.
+                if (i == j) {
+                  // First point.
+                  polyLine[12] = polyPoint[12];
+                  polyLine[13] = polyPoint[13];
+                  polyLine[14] = polyPoint[14];
+                  polyLine[15] = polyPoint[15];
+                }
+                // 8) (-x, -y)
+                polyPoint[12] = (historyButton[12] + xOffset) - i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 5 and 8 left vertical line coordinate 'write()'.
+                if (i == j) {
+                  // Second point.
+                  polyLine[16] = polyPoint[12];
+                  polyLine[17] = polyPoint[13];
+                  polyLine[18] = polyPoint[14];
+                  polyLine[19] = polyPoint[15];
+                  // Third point.
+                  polyLine[20] = polyPoint[12];
+                  polyLine[21] = polyPoint[13];
+                  polyLine[22] = polyPoint[14];
+                  polyLine[23] = polyPoint[15];
+                  polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                }
+              }
+              i++;
+            }
+
+  /////////////
+
+            // 'write()' the 'screen' and 'keyboard' for the button.
+            // 'screen' first point.
+            polyLine[12] = (historyButton[12] + xOffset) - 2;
+            polyLine[13] = historyButton[13];
+            polyLine[14] = (historyButton[14] + yOffset) - 5;
+            polyLine[15] = historyButton[15];
+            // 8) (-x, -y)
+            // Second point.
+            polyLine[16] = (historyButton[12] + xOffset) + 3;
+            polyLine[17] = historyButton[13];
+            polyLine[18] = (historyButton[14] + yOffset) - 5;
+            polyLine[19] = historyButton[15];
+            // Third point.
+            polyLine[20] = polyLine[16];
+            polyLine[21] = polyLine[17];
+            polyLine[22] = polyLine[18];
+            polyLine[23] = polyLine[19];
+            polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+            i = 0;
+            j = 0;
+            while (i < 5) {
+              // 'write()' the 'keyboard' for the button.
+              //printf("i %d  j %d\n", i, j);
+              // First point.
+              polyLine[12] = (historyButton[12] + xOffset) + (i-1);
+              polyLine[13] = historyButton[13];
+              polyLine[14] = (historyButton[14] + yOffset) + (j-1); // -1;
+              polyLine[15] = historyButton[15];
+              // 8) (-x, -y)
+              // Second point.
+              polyLine[16] = (historyButton[12] + xOffset) + (i-1);
+              polyLine[17] = historyButton[13];
+              polyLine[18] = (historyButton[14] + yOffset) + j;
+              polyLine[19] = historyButton[15];
+              // Third point is repeated.
+              polyLine[20] = polyLine[16];
+              polyLine[21] = polyLine[17];
+              polyLine[22] = polyLine[18];
+              polyLine[23] = polyLine[19];
+              polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              // 'break' during after the second row 'write()'.
+              if (i == 3 && j == 3) {
+                break;
+              }
+              // Repeats the second row incrementing 'y' coordinate with 'j'.
+              if (i == 3) {
+                j = 3;
+                i = 0;
+              }
+              // Increase 'i' or the 'x' coordiante.
+              else {
+                i++;
+                i++;
+                i++;
+              }
+            }
+          }// Closes 'historyCheck == 0'
+
+////////////////////
           // 'write()' 'charKeyInput' when the screen is reset.
           // Space between characters.
           j = 10;
@@ -4367,6 +4720,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
             //printf("  new button\n");
             i++;
           }
+
 /////////////////////////////
 /////////////////////////////
 
@@ -4471,6 +4825,1160 @@ if (buttonTextOne12XStartCoordinate > 255) {
           }
           // Increments for the next character in the input window.
           //intKeyInputIterator++;
+
+
+
+
+
+
+
+
+
+
+
+///////////////////////////
+
+
+//bookmark1 - eventCode 22
+          if (historyCheck == 1) {
+            // Redefine the 'clearArea' opcode 61 packet to the current specifications.
+            // XY coordinates.
+            clearArea[8] = historyButton[12];
+            clearArea[9] = historyButton[13];
+            clearArea[10] = historyButton[14];
+            clearArea[11] = historyButton[15];
+            // Width and height.
+            clearArea[12] = historyButton[16];
+            clearArea[13] = historyButton[17];
+            clearArea[14] = historyButton[18];
+            clearArea[15] = historyButton[19];
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+            //printf("write the history button\n");
+
+            historyButtonPolyfill[8] = gcID.one + gcIDFour;
+            historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+            borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
+            // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
+            i = 0;      // x
+            m = 10;     // radius
+            j = m;      // y = R (radius)
+            k = 1 - j;  // P = 1 - R
+            // The loop draws points 0-j at the same time for each 1/8 of the circle.
+            // Offset centers the circle.
+            xOffset = 12;
+            yOffset = 12;
+
+            while (i <= j) {
+              // Visually starts drawing at the bottom of the circle since
+              // screen coordinates 'y' are drawn upside down but it's the
+              // top of the circle mathematically.
+              if (k < 0) {
+                k = k + ((2 * i) + 1);
+              }
+              else if (k >= 0) {
+                j--;
+                k = k + ((2 * (i - j)) + 1);
+              }
+              //printf("x %d  y %d  p %d\n", i, j, k);
+              //printf("i %d\n", i);
+              // They are numbered clockwise.
+              // 1) (x, -y)
+              polyPoint[12] = (historyButton[12] + xOffset) + i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = historyButton[14] + yOffset - j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // These two arcs are not skipped
+              // 2) (y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) + j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - i;
+              polyPoint[15] = historyButton[15];
+              //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 3) (y, x)
+              polyPoint[12] = (historyButton[12] + xOffset) + j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + i;
+              polyPoint[15] = historyButton[15];
+              //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+
+              // 'write()' the arrow using the last coordinate of the third 1/8.
+              if (i == j) {
+                // First point.
+                polyLine[12] = polyPoint[12] - 2;
+                polyLine[13] = polyPoint[13];
+                polyLine[14] = polyPoint[14] - 2;
+                polyLine[15] = polyPoint[15];
+                // Second point.
+                polyLine[16] = polyPoint[12] + 1;
+                polyLine[17] = polyPoint[13];
+                polyLine[18] = polyPoint[14] - 5;
+                polyLine[19] = polyPoint[15];
+                // Third point.
+                polyLine[20] = polyPoint[12] + 3;
+                polyLine[21] = polyPoint[13];
+                polyLine[22] = polyPoint[14] - 1;
+                polyLine[23] = polyPoint[15];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              }
+
+              // 4) (x, y)
+              polyPoint[12] = (historyButton[12] + xOffset) + i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 5) (-x, y)
+              polyPoint[12] = (historyButton[12] + xOffset) - i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 6) (-y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) - j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + i;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 7) (-y, -x)
+              polyPoint[12] = (historyButton[12] + xOffset) - j;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - i;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              // 8) (-x, -y)
+              polyPoint[12] = (historyButton[12] + xOffset) - i;
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - j;
+              polyPoint[15] = historyButton[15];
+              polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+              i++;
+            }
+            // gcIDSeven; - smaller font.
+            // 'write()' the 'h'.
+            historyText[12] = historyButton[12] + 7;                   // X
+            historyText[13] = historyButton[13];
+            historyText[14] = historyButton[14] + 18;                   // + 22.5; // Y
+            historyText[15] = historyButton[15];
+            historyText[16] = 1;                                   // length of the string
+            historyText[17] = 0;                                   // horizontal shift between characters
+            historyText[18] = 'h';                                 // The text strings (STRING8).
+            historyText[19] = 0;
+            buttonTextWrite = write(sock, historyText, sizeof(historyText));
+          }
+          else if (historyCheck == 0) {
+            // Clear the previous button symbol.
+            // XY coordinates.
+            clearArea[8] = historyButton[12];
+            clearArea[9] = historyButton[13];
+            clearArea[10] = historyButton[14];
+            clearArea[11] = historyButton[15];
+            // Width and height.
+            clearArea[12] = historyButton[16];
+            clearArea[13] = historyButton[17];
+            clearArea[14] = historyButton[18];
+            clearArea[15] = historyButton[19];
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+            historyButtonPolyfill[8] = gcID.one + gcIDFour;
+            historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+            borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
+            // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
+            i = 0;      // x
+            m = 10;     // radius
+            j = m;      // y = R (radius)
+            k = 1 - j;  // P = 1 - R
+            // The loop draws points 0-j at the same time for each 1/8 of the circle.
+            // Offset centers the circle.
+
+            xOffset = 12;
+            yOffset = 12;
+
+            while (i <= j) {
+              // Visually starts drawing at the bottom of the circle since
+              // screen coordinates 'y' are drawn upside down but it's the
+              // top of the circle mathematically.
+              if (k < 0) {
+                k = k + ((2 * i) + 1);
+              }
+              else if (k >= 0) {
+                j--;
+                k = k + ((2 * (i - j)) + 1);
+              }
+              //printf("x %d  y %d  p %d\n", i, j, k);
+              //printf("i %d\n", i);
+              // The 1/8 arcs are numbered clockwise and
+              // these arcs are skipped:
+              //   2) (y, -x)
+              //   3) (y, x)
+              //   6) (-y, -x)
+              //   7) (-y, -x)
+
+              // 'write()' the horizontal lines using the first
+              // point from 1-8 and 4-5. The third point is repeated
+              // to reuse 'polyLine' char[] from the history button.
+              if (i == 5) {
+                // 1) (x, -y)
+                // First point.
+                polyLine[12] = (historyButton[12] + xOffset) + i;
+                polyLine[13] = historyButton[13];
+                polyLine[14] = (historyButton[14] + yOffset) - j;
+                polyLine[15] = historyButton[15];
+                // 8) (-x, -y)
+                // Second point.
+                polyLine[16] = (historyButton[12] + xOffset) - i;
+                polyLine[17] = historyButton[13];
+                polyLine[18] = (historyButton[14] + yOffset) - j;
+                polyLine[19] = historyButton[15];
+                // Third point.
+                polyLine[20] = polyLine[16];
+                polyLine[21] = polyLine[17];
+                polyLine[22] = polyLine[18];
+                polyLine[23] = polyLine[19];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                // 4) (x, y)
+                // First point.
+                polyLine[12] = (historyButton[12] + xOffset) + i;
+                polyLine[13] = historyButton[13];
+                polyLine[14] = (historyButton[14] + yOffset) + j;
+                polyLine[15] = historyButton[15];
+                // 5) (-x, y)
+                // Second point.
+                polyLine[16] = (historyButton[12] + xOffset) - i;
+                polyLine[17] = historyButton[13];
+                polyLine[18] = (historyButton[14] + yOffset) + j;
+                polyLine[19] = historyButton[15];
+                // Third point.
+                polyLine[20] = polyLine[16];
+                polyLine[21] = polyLine[17];
+                polyLine[22] = polyLine[18];
+                polyLine[23] = polyLine[19];
+                polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              }
+              // 'write()' the 1/8 corners for 1,4,5,8 and
+              // vertical and horizontal lines.
+              if (i > 4) {
+                // 1) (x, -y)
+                polyPoint[12] = (historyButton[12] + xOffset) + i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 1 and 4 right vertical line coordinate 'write()'.
+                if (i == j) {
+                  // First point.
+                  polyLine[12] = polyPoint[12];
+                  polyLine[13] = polyPoint[13];
+                  polyLine[14] = polyPoint[14];
+                  polyLine[15] = polyPoint[15];
+                }
+                // 4) (x, y)
+                polyPoint[12] = (historyButton[12] + xOffset) + i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 1 and 4 right vertical line coordinate 'write()' uses the last coordinate.
+                if (i == j) {
+                  // Second point.
+                  polyLine[16] = polyPoint[12];
+                  polyLine[17] = polyPoint[13];
+                  polyLine[18] = polyPoint[14];
+                  polyLine[19] = polyPoint[15];
+                  // Third point.
+                  polyLine[20] = polyPoint[12];
+                  polyLine[21] = polyPoint[13];
+                  polyLine[22] = polyPoint[14];
+                  polyLine[23] = polyPoint[15];
+                  polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                }
+                // 5) (-x, y)
+                polyPoint[12] = (historyButton[12] + xOffset) - i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 5 and 8 left vertical line coordinate 'write()'.
+                if (i == j) {
+                  // First point.
+                  polyLine[12] = polyPoint[12];
+                  polyLine[13] = polyPoint[13];
+                  polyLine[14] = polyPoint[14];
+                  polyLine[15] = polyPoint[15];
+                }
+                // 8) (-x, -y)
+                polyPoint[12] = (historyButton[12] + xOffset) - i;
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - j;
+                polyPoint[15] = historyButton[15];
+                polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
+                // 5 and 8 left vertical line coordinate 'write()'.
+                if (i == j) {
+                  // Second point.
+                  polyLine[16] = polyPoint[12];
+                  polyLine[17] = polyPoint[13];
+                  polyLine[18] = polyPoint[14];
+                  polyLine[19] = polyPoint[15];
+                  // Third point.
+                  polyLine[20] = polyPoint[12];
+                  polyLine[21] = polyPoint[13];
+                  polyLine[22] = polyPoint[14];
+                  polyLine[23] = polyPoint[15];
+                  polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+                }
+              }
+              i++;
+            }
+
+
+
+/////////////
+
+
+            // 'write()' the 'screen' and 'keyboard' for the button.
+            // 'screen' first point.
+            polyLine[12] = (historyButton[12] + xOffset) - 2;
+            polyLine[13] = historyButton[13];
+            polyLine[14] = (historyButton[14] + yOffset) - 5;
+            polyLine[15] = historyButton[15];
+            // 8) (-x, -y)
+            // Second point.
+            polyLine[16] = (historyButton[12] + xOffset) + 3;
+            polyLine[17] = historyButton[13];
+            polyLine[18] = (historyButton[14] + yOffset) - 5;
+            polyLine[19] = historyButton[15];
+            // Third point.
+            polyLine[20] = polyLine[16];
+            polyLine[21] = polyLine[17];
+            polyLine[22] = polyLine[18];
+            polyLine[23] = polyLine[19];
+            polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+            i = 0;
+            j = 0;
+            while (i < 5) {
+              // 'write()' the 'keyboard' for the button.
+              //printf("i %d  j %d\n", i, j);
+              // First point.
+              polyLine[12] = (historyButton[12] + xOffset) + (i-1);
+              polyLine[13] = historyButton[13];
+              polyLine[14] = (historyButton[14] + yOffset) + (j-1); // -1;
+              polyLine[15] = historyButton[15];
+              // 8) (-x, -y)
+              // Second point.
+              polyLine[16] = (historyButton[12] + xOffset) + (i-1);
+              polyLine[17] = historyButton[13];
+              polyLine[18] = (historyButton[14] + yOffset) + j;
+              polyLine[19] = historyButton[15];
+              // Third point is repeated.
+              polyLine[20] = polyLine[16];
+              polyLine[21] = polyLine[17];
+              polyLine[22] = polyLine[18];
+              polyLine[23] = polyLine[19];
+              polyLineWrite = write(sock, polyLine, sizeof(polyLine));
+              // 'break' during after the second row 'write()'.
+              if (i == 3 && j == 3) {
+                break;
+              }
+              // Repeats the second row incrementing 'y' coordinate with 'j'.
+              if (i == 3) {
+                j = 3;
+                i = 0;
+              }
+              // Increase 'i' or the 'x' coordiante.
+              else {
+                i++;
+                i++;
+                i++;
+              }
+            }
+            if (screenCheckZero == 1) {
+              // 'historyWindow' is exposed.
+              // x, y
+              // y coordinate overflow -  previously + 2
+              if ((buttonBorder[4][18] * 3) + 21 < 256 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21;
+                historyWindowBorder[19] = 0;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 255 && (buttonBorder[4][18] * 3) + 21 < 511 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 255;
+                historyWindowBorder[19] = 1;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 510 && (buttonBorder[4][18] * 3) + 21 < 766 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 510;
+                historyWindowBorder[19] = 2;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 765 && (buttonBorder[4][18] * 3) + 21 < 1021 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 765;
+                historyWindowBorder[19] = 3;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1020 && (buttonBorder[4][18] * 3) + 21 < 1276 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1020;
+                historyWindowBorder[19] = 4;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1275 && (buttonBorder[4][18] * 3) + 21 < 1531 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1275;
+                historyWindowBorder[19] = 5;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1530 && (buttonBorder[4][18] * 3) + 21 < 1786 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1530;
+                historyWindowBorder[19] = 6;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1785 && (buttonBorder[4][18] * 3) + 21 < 2041 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1785;
+                historyWindowBorder[19] = 7;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2040 && (buttonBorder[4][18] * 3) + 21 < 2296 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2040;
+                historyWindowBorder[19] = 8;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2295 && (buttonBorder[4][18] * 3) + 21 < 2551 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2295;
+                historyWindowBorder[19] = 9;
+              }
+              // Clear the previous 'historyWindow' contents and 'write()'
+              historyWindow[12] = 0;
+              historyWindow[13] = 0;
+              historyWindow[14] = buttonBorder[8][14];
+              historyWindow[15] = buttonBorder[8][15];
+              // width, height  + n to cover the borders.
+              historyWindow[18] = historyWindowBorder[18];
+              historyWindow[19] = historyWindowBorder[19];
+
+              historyWindowBorder[12] = 0;
+              historyWindowBorder[13] = 0;
+              historyWindowBorder[14] = buttonBorder[8][14];
+              historyWindowBorder[15] = buttonBorder[8][15];
+
+              // 'historyWindow' slide in animation.
+              // Clear the window while the window retracts.
+              clearArea[8] = 0;
+              clearArea[9] = 0;
+              clearArea[10] = historyWindow[14];
+              clearArea[11] = historyWindow[15];
+              //
+              //
+              clearArea[14] = historyWindow[18];
+              clearArea[15] = historyWindow[19];
+    // Width of 'historyWindow'
+    j = (buttonBorder[4][16] * 3) + 21 + 50;
+              historyWindow[16] = historyWindowBorder[16];
+              historyWindow[17] = historyWindowBorder[17];
+
+              // y coordinate overflow
+              if (j < 256 ) {
+                clearArea[12] = j + 5;
+                clearArea[13] = 0;
+              }
+              else if ( j > 255 && j < 511 ) {
+                clearArea[12] = j - 255;
+                clearArea[13] = 1;
+              }
+              else if ( j > 510 && j < 766 ) {
+                clearArea[12] = j - 510;
+                clearArea[13] = 2;
+              }
+              else if ( j > 765 && j < 1021 ) {
+                clearArea[12] = j - 765;
+                clearArea[13] = 3;
+              }
+              else if ( j > 1020 && j < 1276 ) {
+                clearArea[12] = j - 1020;
+                clearArea[13] = 4;
+              }
+              else if ( j > 1275 && j < 1531 ) {
+                clearArea[12] = j - 1275;
+                clearArea[13] = 5;
+              }
+              else if ( j > 1530 && j < 1786 ) {
+                clearArea[12] = j - 1530;
+                clearArea[13] = 6;
+              }
+              else if ( j > 1785 && j < 2041 ) {
+                clearArea[12] = j - 1785;
+                clearArea[13] = 7;
+              }
+              else if ( j > 2040 && j < 2296 ) {
+                clearArea[12] = j - 2040;
+                clearArea[13] = 8;
+              }
+              else if ( j > 2295 && j < 2551 ) {
+                clearArea[12] = j - 2295;
+                clearArea[13] = 9;
+              }
+              // y coordinate overflow
+              if (j < 256 ) {
+                historyWindowBorder[16] = j;
+                historyWindowBorder[17] = 0;
+              }
+              else if ( j > 255 && j < 511 ) {
+                historyWindowBorder[16] = j - 255;
+                historyWindowBorder[17] = 1;
+              }
+              else if ( j > 510 && j < 766 ) {
+                historyWindowBorder[16] = j - 510;
+                historyWindowBorder[17] = 2;
+              }
+              else if ( j > 765 && j < 1021 ) {
+                historyWindowBorder[16] = j - 765;
+                historyWindowBorder[17] = 3;
+              }
+              else if ( j > 1020 && j < 1276 ) {
+                historyWindowBorder[16] = j - 1020;
+                historyWindowBorder[17] = 4;
+              }
+              else if ( j > 1275 && j < 1531 ) {
+                historyWindowBorder[16] = j - 1275;
+                historyWindowBorder[17] = 5;
+              }
+              else if ( j > 1530 && j < 1786 ) {
+                historyWindowBorder[16] = j - 1530;
+                historyWindowBorder[17] = 6;
+              }
+              else if ( j > 1785 && j < 2041 ) {
+                historyWindowBorder[16] = j - 1785;
+                historyWindowBorder[17] = 7;
+              }
+              else if ( j > 2040 && j < 2296 ) {
+                historyWindowBorder[16] = j - 2040;
+                historyWindowBorder[17] = 8;
+              }
+              else if ( j > 2295 && j < 2551 ) {
+                historyWindowBorder[16] = j - 2295;
+                historyWindowBorder[17] = 9;
+              }
+              //printf("    i %d   j %d    x %d\n", i, j, ((buttonBorder[4][16] * 3) + 50 + 20 + 2) );
+              // Scroll wheel track.
+              // y coordinate overflow
+              //printf(" before value %d\n", historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10);
+              if ((historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 256 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10);
+                scrollBackgroundPolyfill[13] = 0;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 255 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 511 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 255;
+                scrollBackgroundPolyfill[13] = 1;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 510 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 766 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 510;
+                scrollBackgroundPolyfill[13] = 2;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 765 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1021 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 765;
+                scrollBackgroundPolyfill[13] = 3;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1020 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1276 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1020;
+                scrollBackgroundPolyfill[13] = 4;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1275 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1531 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1275;
+                scrollBackgroundPolyfill[13] = 5;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1530 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1786 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1530;
+                scrollBackgroundPolyfill[13] = 6;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1785 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2041 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1785;
+                scrollBackgroundPolyfill[13] = 7;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2040 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2296 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2040;
+                scrollBackgroundPolyfill[13] = 8;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2295 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2551 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2295;
+                scrollBackgroundPolyfill[13] = 9;
+              }
+
+              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+              historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+              //printf("  x %d %d\n", scrollBackgroundPolyfill[12], scrollBackgroundPolyfill[13]);
+              scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+              scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+              scrollBackgroundPolyfill[16] = 10;
+              scrollBackgroundPolyfill[17] = 0;
+              scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+              scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+              scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+              // x coordinate overflow.
+              if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 256 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15);
+                clearHistoryPolyfill[13] = 0;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 255 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 511 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 255;
+                clearHistoryPolyfill[13] = 1;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 510 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 766 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 510;
+                clearHistoryPolyfill[13] = 2;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 765 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1021 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 765;
+                clearHistoryPolyfill[13] = 3;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1020 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1276 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1020;
+                clearHistoryPolyfill[13] = 4;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1275 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1531 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1275;
+                clearHistoryPolyfill[13] = 5;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1530 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1786 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1530;
+                clearHistoryPolyfill[13] = 6;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1785 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2041 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1785;
+                clearHistoryPolyfill[13] = 7;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2040 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2296 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2040;
+                clearHistoryPolyfill[13] = 8;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2295 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2551 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2295;
+                clearHistoryPolyfill[13] = 9;
+              }
+
+              // y coordinate overflow
+              if ((historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 256 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20;
+                clearHistoryPolyfill[15] = 0;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 255 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 511 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 255;
+                clearHistoryPolyfill[15] = 1;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 510 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 766 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 510;
+                clearHistoryPolyfill[15] = 2;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 765 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1021 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 765;
+                clearHistoryPolyfill[15] = 3;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1276 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1020;
+                clearHistoryPolyfill[15] = 4;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1531 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1275;
+                clearHistoryPolyfill[15] = 5;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1786 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1530;
+                clearHistoryPolyfill[15] = 6;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2041 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1785;
+                clearHistoryPolyfill[15] = 7;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2296 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2040;
+                clearHistoryPolyfill[15] = 8;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2551 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2295;
+                clearHistoryPolyfill[15] = 9;
+              }
+              //
+              clearHistoryPolyfill[16] = 50;
+              clearHistoryPolyfill[17] = 0;
+              clearHistoryPolyfill[18] = 20;
+              clearHistoryPolyfill[19] = 0;
+              //printf("  x %d %d  wd %d %d\n", clearHistoryPolyfill[12], clearHistoryPolyfill[13], clearHistoryPolyfill[16], clearHistoryPolyfill[17]);
+              //clearHistoryPolyfill[8] = gcID.one + gcIDFour;
+              clearHistoryPolyfillWrite = write(sock, clearHistoryPolyfill, sizeof(clearHistoryPolyfill));
+              historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+    /////////////
+              // 'write()' the 'Clear' text.
+              // x coordinate overflow
+              if (clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 256 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9;
+                clearHistoryButton[1] = 0;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 255 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 511 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 255;
+                clearHistoryButton[1] = 1;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 510 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 766 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 510;
+                clearHistoryButton[1] = 2;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 765 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1021 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 765;
+                clearHistoryButton[1] = 3;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1020 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1276 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1020;
+                clearHistoryButton[1] = 4;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1275 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1531 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1275;
+                clearHistoryButton[1] = 5;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1530 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1786 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1530;
+                clearHistoryButton[1] = 6;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1785 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2041 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1785;
+                clearHistoryButton[1] = 7;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2040 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2296 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2040;
+                clearHistoryButton[1] = 8;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2295 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2551 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2295;
+                clearHistoryButton[1] = 9;
+              }
+
+              // y coordinate overflow
+              if (clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 256 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12;
+                clearHistoryButton[3] = 0;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 255 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 511 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 255;
+                clearHistoryButton[3] = 1;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 510 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 766 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 510;
+                clearHistoryButton[3] = 2;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 765 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1021 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 765;
+                clearHistoryButton[3] = 3;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1020 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1276 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1020;
+                clearHistoryButton[3] = 4;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1275 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1531 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1275;
+                clearHistoryButton[3] = 5;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1530 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1786 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1530;
+                clearHistoryButton[3] = 6;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1785 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2041 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1785;
+                clearHistoryButton[3] = 7;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2040 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2296 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2040;
+                clearHistoryButton[3] = 8;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2295 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2551 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2295;
+                clearHistoryButton[3] = 9;
+              }
+              clearIterator = 0;
+              while (clearIterator < sizeof(clearHistoryText)) {
+              //  printf("clearHistoryText[%d]  %c\n", clearIterator, clearHistoryText[clearIterator]);
+                //printf("  eventCode 4 x %d %d\n", clearHistoryButton[0], clearHistoryButton[1]);
+                //printf("  y %d %d\n", clearHistoryButton[2], clearHistoryButton[3]);
+                clearHistory[12] = clearHistoryButton[0]; // X
+                clearHistory[13] = clearHistoryButton[1];
+                clearHistory[14] = clearHistoryButton[2]; // Y
+                clearHistory[15] = clearHistoryButton[3];
+                clearHistory[18] = clearHistoryText[clearIterator];  // The text strings (STRING8).
+                clearHistoryWrite = write(sock, clearHistory, sizeof(clearHistory));
+                clearHistory[12] += 7;
+                // y coordinate overflow
+                if (clearHistory[12] < 256 ) {
+                  clearHistoryButton[0] = clearHistory[12];
+                  clearHistoryButton[1] = clearHistory[13];
+                }
+                else if ( clearHistory[12] > 255 ) {
+                  clearHistoryButton[0] = clearHistory[12] - 255;
+                  clearHistoryButton[1] = clearHistory[13] + 1;
+                }
+
+                clearIterator++;
+              }
+              // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
+              i = 0;
+              // When the amount of expressions exceed the vertical window.
+              // Increments 'i' using length from 'keyInputAnswerLength[]' via 'm'.
+              // The scroll up or down functionality is repeated in 'eventCode == 4' on
+              // button press '4' or '5' indicating input from the scroll wheel.
+              if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
+                // 'scrollM' tracks the number of increasing starting 'm' to increment the starting length 'i'.
+                m = scrollM;
+                previousNewM = m-1;
+                // Calculates the increased starting 'i'.
+                while (previousNewM >= 0) {
+                  //printf("  i %d  len %d  m %d    %c\n", i, keyInputAnswerLength[m], m, charKeyInputAnswer[i]);
+                  i = (i + keyInputAnswerLength[previousNewM]);
+                  previousNewM--;
+                }
+              }
+              else {
+                i = 0;
+                m = 0;
+              }
+
+              // Decrease scroll button size every 'n' 'scrollM'
+              // Button height and y coordinate is based on number of calculations over the window
+          // doesnt totally work unless convert to int and divide or use powers of two
+          // maximum calculations: 51
+              //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
+              if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
+
+              scrollButtonHeight = (historyWindow[18] / ( totalCalculations - (visibleCalculations-1)));
+              // x coordinate overflow
+              if (historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 256 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10;
+                scrollButtonPolyfill[13] = 0;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 255 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 511 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 255;
+                scrollButtonPolyfill[13] = 1;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 510 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 766 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 510;
+                scrollButtonPolyfill[13] = 2;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 765 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1021 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 765;
+                scrollButtonPolyfill[13] = 3;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1020 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1276 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1020;
+                scrollButtonPolyfill[13] = 4;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1275 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1531 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1275;
+                scrollButtonPolyfill[13] = 5;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1530 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1786 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1530;
+                scrollButtonPolyfill[13] = 6;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1785 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2041 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1785;
+                scrollButtonPolyfill[13] = 7;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2040 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2296 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2040;
+                scrollButtonPolyfill[13] = 8;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2295 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2551 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2295;
+                scrollButtonPolyfill[13] = 9;
+              }
+              // y coordinate overflow
+              if (historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 256 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM );
+                scrollButtonPolyfill[15] = 0;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 255 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 511 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 255;
+                scrollButtonPolyfill[15] = 1;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 510 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 766 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 510;
+                scrollButtonPolyfill[15] = 2;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 765 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1021 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 765;
+                scrollButtonPolyfill[15] = 3;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1020 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1276 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1020;
+                scrollButtonPolyfill[15] = 4;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1275 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1531 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1275;
+                scrollButtonPolyfill[15] = 5;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1530 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1786 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1530;
+                scrollButtonPolyfill[15] = 6;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1785 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2041 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1785;
+                scrollButtonPolyfill[15] = 7;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2040 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2296 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2040;
+                scrollButtonPolyfill[15] = 8;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2295 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2551 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2295;
+                scrollButtonPolyfill[15] = 9;
+              }
+                //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
+                scrollButtonPolyfill[16] = 10;
+                scrollButtonPolyfill[17] = 0;
+                scrollButtonPolyfill[18] = scrollButtonHeight;
+                scrollButtonPolyfill[19] = 0;
+                scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+              }
+
+              /////
+              // y coordinate overflow
+              if ((historyWindow[14] + (historyWindow[15] * 255) + 20) < 256 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20);
+                keyInputText[15] = 0;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 255 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 511 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 255;
+                keyInputText[15] = 1;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 510 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 766 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 510;
+                keyInputText[15] = 2;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 765 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1021 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 765;
+                keyInputText[15] = 3;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1276 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1020;
+                keyInputText[15] = 4;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1531 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1275;
+                keyInputText[15] = 5;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1786 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1530;
+                keyInputText[15] = 6;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2041 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1785;
+                keyInputText[15] = 7;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2296 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2040;
+                keyInputText[15] = 8;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2551 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2295;
+                keyInputText[15] = 9;
+              }
+              // 'm' and 'n' are responsible for tracking current length and increasing y coordinate.
+              n = 1;
+              // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
+              //i = 0;
+              // Decreasing space between characters.
+              j = 10;
+              // Equation is 'historyWindow' right x coordinate minus the length of the char spacing.
+              k = (10 * keyInputAnswerLength[m]) + 25;
+              // 'write()' the history input/output arithmatic 'charKeyInputAnswer[]' in the 'historyWindow'.
+              while (i < charKeyInputAnswerLength) {
+                // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus 'j' for character spacing.
+                previousKeyInput12 = (historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255) - k) + j;
+                //previousKeyInput12 = historyWindow[12] + j;
+
+    // could probably delete this later
+    //previousKeyInput13 = historyWindow[13] + historyWindow[17];
+
+                if (previousKeyInput12 < 255) {
+                  keyInputText[12] = previousKeyInput12;
+                  keyInputText[13] = 0;
+                }
+                // Overflow for the decreasing x coordinate.
+                else if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+                  keyInputText[12] = previousKeyInput12 - 255;
+                  keyInputText[13] = 1;
+                }
+                else if ( previousKeyInput12 > 510 && previousKeyInput12 < 766 ) {
+                  keyInputText[12] = previousKeyInput12 - 510;
+                  keyInputText[13] = 2;
+                }
+                else if ( previousKeyInput12 > 765 && previousKeyInput12 < 1021 ) {
+                  keyInputText[12] = previousKeyInput12 - 765;
+                  keyInputText[13] = 3;
+                }
+                else if ( previousKeyInput12 > 1020 && previousKeyInput12 < 1276 ) {
+                  keyInputText[12] = previousKeyInput12 - 1020;
+                  keyInputText[13] = 4;
+                }
+                else if ( previousKeyInput12 > 1275 && previousKeyInput12 < 1531 ) {
+                  keyInputText[12] = previousKeyInput12 - 1275;
+                  keyInputText[13] = 5;
+                }
+                else if ( previousKeyInput12 > 1530 && previousKeyInput12 < 1786 ) {
+                  keyInputText[12] = previousKeyInput12 - 1530;
+                  keyInputText[13] = 6;
+                }
+                else if ( previousKeyInput12 > 1785 && previousKeyInput12 < 2041 ) {
+                  keyInputText[12] = previousKeyInput12 - 1785;
+                  keyInputText[13] = 7;
+                }
+                else if ( previousKeyInput12 > 2040 && previousKeyInput12 < 2296 ) {
+                  keyInputText[12] = previousKeyInput12 - 2040;
+                  keyInputText[13] = 8;
+                }
+                else if ( previousKeyInput12 > 2295 && previousKeyInput12 < 2551 ) {
+                  keyInputText[12] = previousKeyInput12 - 2295;
+                  keyInputText[13] = 9;
+                }
+
+                // 'write()' if the text coordinate is greater than the left most text window boundary.
+                // Left most text window boundary.
+                if ( (keyInputText[13] > historyWindow[13]) || (keyInputText[13] == historyWindow[13] && keyInputText[12] >= historyWindow[12]) ) {
+                  //printf("text %d %d  x coord %d %d\n", keyInputText[14], keyInputText[15], (historyWindow[14] + historyWindow[18]) - 255, 1);
+                  //printf("y lim %d %d\n", historyWindow[14] + historyWindow[18] - 255, keyInputText[15]);
+                  //printf("2nd lim %d %d\n", ((historyWindow[14] + historyWindow[18]) - 20) - 255, keyInputText[15] );
+    //                  if ( (keyInputText[15] < historyWindow[15]) || (keyInputText[15] == historyWindow[15] && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 20))) {
+                  if ( (keyInputText[14] + (keyInputText[15] * 255) ) <= ( historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 ) {
+                    // Vertical coordinate limit.
+                    // The text string.
+                    keyInputText[18] = charKeyInputAnswer[i];
+                    //printf("%d %c  x %d\n", i, charKeyInputAnswer[i]);
+                    keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+                  }
+                }
+                else {
+                  //printf("  charSkip\n");
+                  // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
+                  //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
+                //charSkip = 0;
+
+                }
+                // Increases the y coordinate when the current expression's length 'n' equals
+                // that expression's length previously recorded on input with 'keyInputAnswerLength[m]'.
+                // 'm' is increased and 'n' is reset as '0'. Space 'j' is also reset to '0'.
+                //       m   0  1  2  3  4
+                // '...l[m]' 5  7  6  ....
+                //       n   5  7  6  ....
+                if ( n == keyInputAnswerLength[m] ) {
+                  m++;
+                  // 'm' is ordered '1-n' height of the window. 'historyWindow' shifts text upward when
+                  // 'scrollM' is greater than 0 and the difference 'm - scrollM' retains the vertical spacing.
+                  if (scrollM > 0) {
+
+                    if (( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 256 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) );
+                      keyInputText[15] = 0;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 511 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 255;
+                      keyInputText[15] = 1;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 766 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 510;
+                      keyInputText[15] = 2;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1021 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 765;
+                      keyInputText[15] = 3;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1276 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1020;
+                      keyInputText[15] = 4;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1531 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1275;
+                      keyInputText[15] = 5;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1786 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1530;
+                      keyInputText[15] = 6;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2041 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1785;
+                      keyInputText[15] = 7;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2296 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2040;
+                      keyInputText[15] = 8;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2551 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2295;
+                      keyInputText[15] = 9;
+                    }
+                  }
+                  else {
+                    ////
+                    if (( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 256 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) );
+                      keyInputText[15] = 0;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 511 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 255;
+                      keyInputText[15] = 1;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 766 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 510;
+                      keyInputText[15] = 2;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1021 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 765;
+                      keyInputText[15] = 3;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1276 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1020;
+                      keyInputText[15] = 4;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1531 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1275;
+                      keyInputText[15] = 5;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1786 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1530;
+                      keyInputText[15] = 6;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2041 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1785;
+                      keyInputText[15] = 7;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2296 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2040;
+                      keyInputText[15] = 8;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2551 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2295;
+                      keyInputText[15] = 9;
+                    }
+                    ////
+                  }
+                  // char spacing '10' * the length of the next expression.
+                  k = (10 * keyInputAnswerLength[m]) + 25;
+                  j = 0;
+                  n = 0;
+                }
+                // Length of the current arithmatic (starts at '1').
+                n++;
+                // Entire historical char[].
+                i++;
+                // Space incrementer.
+                j = j + 10;
+              }
+            }
+            if (screenCheckOne == 1) {
+              //
+            }
+          }  // Closes the 'historyCheck == 0'
+
+
+
+
+/////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+
         }
         else if (screenCheckWidthOne == 1) {
           screenCheckOne = 1;
@@ -7131,6 +8639,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
             //borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
             // Button is pressed to retract the historyWindow.
             if (historyCheck == 0) {
+//bookmark - button click 4
               // Redefine the 'clearArea' opcode 61 packet to the current specifications.
               // XY coordinates.
               clearArea[8] = historyButton[12];
@@ -7143,12 +8652,12 @@ if (buttonTextOne12XStartCoordinate > 255) {
               clearArea[14] = historyButton[18];
               clearArea[15] = historyButton[19];
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-              historyCheck = 1;
               //printf("write the history button\n");
 
               historyButtonPolyfill[8] = gcID.one + gcIDSix;
               historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
               borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+              historyCheck = 1;
 
               // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
               i = 0;      // x
@@ -7158,7 +8667,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
               // The loop draws points 0-j at the same time for each 1/8 of the circle.
               // Offset centers the circle.
               xOffset = 12;
-              yOffset = -7;
+              yOffset = 12;
 
               while (i <= j) {
                 // Visually starts drawing at the bottom of the circle since
@@ -7176,22 +8685,22 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 // They are numbered clockwise.
                 // 1) (x, -y)
                 polyPoint[12] = (historyButton[12] + xOffset) + i;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = historyButton[14] + yOffset - j;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // These two arcs are not skipped
                 // 2) (y, -x)
                 polyPoint[12] = (historyButton[12] + xOffset) + j;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) - i;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - i;
+                polyPoint[15] = historyButton[15];
                 //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // 3) (y, x)
                 polyPoint[12] = (historyButton[12] + xOffset) + j;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) + i;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + i;
+                polyPoint[15] = historyButton[15];
                 //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
 
                 // 'write()' the arrow using the last coordinate of the third 1/8.
@@ -7216,37 +8725,36 @@ if (buttonTextOne12XStartCoordinate > 255) {
 
                 // 4) (x, y)
                 polyPoint[12] = (historyButton[12] + xOffset) + i;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // 5) (-x, y)
                 polyPoint[12] = (historyButton[12] + xOffset) - i;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + j;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // 6) (-y, -x)
                 polyPoint[12] = (historyButton[12] + xOffset) - j;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) + i;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) + i;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // 7) (-y, -x)
                 polyPoint[12] = (historyButton[12] + xOffset) - j;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) - i;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - i;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 // 8) (-x, -y)
                 polyPoint[12] = (historyButton[12] + xOffset) - i;
-                polyPoint[13] = buttonText[1][13];
-                polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-                polyPoint[15] = buttonText[1][15];
+                polyPoint[13] = historyButton[13];
+                polyPoint[14] = (historyButton[14] + yOffset) - j;
+                polyPoint[15] = historyButton[15];
                 polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                 i++;
               }
-
               // gcIDSeven; - smaller font.
               // 'write()' the 'h'.
               historyText[12] = historyButton[12] + 7;                   // X
@@ -7259,23 +8767,66 @@ if (buttonTextOne12XStartCoordinate > 255) {
               historyText[19] = 0;
               buttonTextWrite = write(sock, historyText, sizeof(historyText));
 
+    /////////////
+
               // 'historyWindow' slide in animation.
               // x, y
+              // y coordinate overflow -  previously + 2
+              if ((buttonBorder[4][18] * 3) + 21 < 256 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21;
+                historyWindowBorder[19] = 0;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 255 && (buttonBorder[4][18] * 3) + 21 < 511 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 255;
+                historyWindowBorder[19] = 1;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 510 && (buttonBorder[4][18] * 3) + 21 < 766 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 510;
+                historyWindowBorder[19] = 2;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 765 && (buttonBorder[4][18] * 3) + 21 < 1021 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 765;
+                historyWindowBorder[19] = 3;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1020 && (buttonBorder[4][18] * 3) + 21 < 1276 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1020;
+                historyWindowBorder[19] = 4;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1275 && (buttonBorder[4][18] * 3) + 21 < 1531 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1275;
+                historyWindowBorder[19] = 5;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1530 && (buttonBorder[4][18] * 3) + 21 < 1786 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1530;
+                historyWindowBorder[19] = 6;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1785 && (buttonBorder[4][18] * 3) + 21 < 2041 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1785;
+                historyWindowBorder[19] = 7;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2040 && (buttonBorder[4][18] * 3) + 21 < 2296 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2040;
+                historyWindowBorder[19] = 8;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2295 && (buttonBorder[4][18] * 3) + 21 < 2551 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2295;
+                historyWindowBorder[19] = 9;
+              }
+
               historyWindow[12] = 0;
               historyWindow[13] = 0;
               historyWindow[14] = buttonBorder[8][14];
               historyWindow[15] = buttonBorder[8][15];
-              // height, width + n to cover the button borders.
-              historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
-              historyWindow[19] = buttonBorder[4][19];
+              // width, height  + n to cover the borders.
+              historyWindow[18] = historyWindowBorder[18];
+              historyWindow[19] = historyWindowBorder[19];
 
               historyWindowBorder[12] = 0;
               historyWindowBorder[13] = 0;
               historyWindowBorder[14] = buttonBorder[8][14];
               historyWindowBorder[15] = buttonBorder[8][15];
-              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
-              historyWindowBorder[19] = buttonBorder[4][19];
 
+              // 'historyWindow' slide in animation.
               // Clear the window while the window retracts.
               clearArea[8] = 0;
               clearArea[9] = 0;
@@ -7283,28 +8834,104 @@ if (buttonTextOne12XStartCoordinate > 255) {
               clearArea[11] = historyWindow[15];
               //
               //
-              clearArea[14] = historyWindow[18] + 1; // todo y overflow
+              clearArea[14] = historyWindow[18] + 1;
               clearArea[15] = historyWindow[19];
 
               i = 0;
-              j = (buttonBorder[4][16] * 4) + 20 + 2;
+              j = (buttonBorder[4][16] * 3) + 21 + 50;
               //while (i < ( (buttonBorder[4][16] * 4) + 20 + 1) ) {      // 5
               // Decreasing the number and modulo division by a decimal place determines speed.
-              while (i < 25000) {
+              while (i < 90000) {
                 if (i % 100 == 0) {
                   // Clears the entire width of the history window.
-                // might have to clear sections instead of the entire window
-                  //clearArea[12] = (buttonBorder[4][16] * 4) + 20 + 2;
-                  clearArea[12] = j+5;
-                  clearArea[13] = buttonBorder[4][17];
+
+                  // y coordinate overflow
+                  if (j + 5 < 256 ) {
+                    clearArea[12] = j + 5;
+                    clearArea[13] = 0;
+                  }
+                  else if ( j + 5 > 255 && j + 5 < 511 ) {
+                    clearArea[12] = j + 5 - 255;
+                    clearArea[13] = 1;
+                  }
+                  else if ( j + 5 > 510 && j + 5 < 766 ) {
+                    clearArea[12] = j + 5 - 510;
+                    clearArea[13] = 2;
+                  }
+                  else if ( j + 5 > 765 && j + 5 < 1021 ) {
+                    clearArea[12] = j + 5 - 765;
+                    clearArea[13] = 3;
+                  }
+                  else if ( j + 5 > 1020 && j + 5 < 1276 ) {
+                    clearArea[12] = j + 5 - 1020;
+                    clearArea[13] = 4;
+                  }
+                  else if ( j + 5 > 1275 && j + 5 < 1531 ) {
+                    clearArea[12] = j + 5 - 1275;
+                    clearArea[13] = 5;
+                  }
+                  else if ( j + 5 > 1530 && j + 5 < 1786 ) {
+                    clearArea[12] = j + 5 - 1530;
+                    clearArea[13] = 6;
+                  }
+                  else if ( j + 5 > 1785 && j + 5 < 2041 ) {
+                    clearArea[12] = j + 5 - 1785;
+                    clearArea[13] = 7;
+                  }
+                  else if ( j + 5 > 2040 && j + 5 < 2296 ) {
+                    clearArea[12] = j + 5 - 2040;
+                    clearArea[13] = 8;
+                  }
+                  else if ( j + 5 > 2295 && j + 5 < 2551 ) {
+                    clearArea[12] = j + 5 - 2295;
+                    clearArea[13] = 9;
+                  }
                   clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-
-                  historyWindow[16] = j; // (buttonBorder[4][16] * i) + 20 + 1
-                  historyWindow[17] = buttonBorder[4][17];
+                  // y coordinate overflow
+                  if (j < 256 ) {
+                    historyWindowBorder[16] = j;
+                    historyWindowBorder[17] = 0;
+                  }
+                  else if ( j > 255 && j < 511 ) {
+                    historyWindowBorder[16] = j - 255;
+                    historyWindowBorder[17] = 1;
+                  }
+                  else if ( j > 510 && j < 766 ) {
+                    historyWindowBorder[16] = j - 510;
+                    historyWindowBorder[17] = 2;
+                  }
+                  else if ( j > 765 && j < 1021 ) {
+                    historyWindowBorder[16] = j - 765;
+                    historyWindowBorder[17] = 3;
+                  }
+                  else if ( j > 1020 && j < 1276 ) {
+                    historyWindowBorder[16] = j - 1020;
+                    historyWindowBorder[17] = 4;
+                  }
+                  else if ( j > 1275 && j < 1531 ) {
+                    historyWindowBorder[16] = j - 1275;
+                    historyWindowBorder[17] = 5;
+                  }
+                  else if ( j > 1530 && j < 1786 ) {
+                    historyWindowBorder[16] = j - 1530;
+                    historyWindowBorder[17] = 6;
+                  }
+                  else if ( j > 1785 && j < 2041 ) {
+                    historyWindowBorder[16] = j - 1785;
+                    historyWindowBorder[17] = 7;
+                  }
+                  else if ( j > 2040 && j < 2296 ) {
+                    historyWindowBorder[16] = j - 2040;
+                    historyWindowBorder[17] = 8;
+                  }
+                  else if ( j > 2295 && j < 2551 ) {
+                    historyWindowBorder[16] = j - 2295;
+                    historyWindowBorder[17] = 9;
+                  }
+//                  printf("    i %d   j %d    x %d\n", i, j, ((buttonBorder[4][16] * 3) + 50 + 20 + 2) );
+                  historyWindow[16] = historyWindowBorder[16];
+                  historyWindow[17] = historyWindowBorder[17];
                   historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
-
-                  historyWindowBorder[16] = j;
-                  historyWindowBorder[17] = buttonBorder[4][17];
                   historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
 
                   // Rewrite the buttons 7, 11, 15, 6, 10, 14, 5, 9, 13
@@ -7378,11 +9005,13 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 //printf("i %d\n", i);
                 i++;
               }
-              // Remove the history window overhang.
-            // todo xy overflow
-              clearArea[12] = 2;
-              clearArea[13] = historyWindow[17];
+
+              // Remove overhang - width
+              clearArea[12] = 1;
+              clearArea[13] = 0;
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+
+////////////
 
               // Remove the delay graphic polyPoint 'write()'.
               // Might not exist but X11 probably uses memory to count.
@@ -7396,6 +9025,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
               clearArea[15] = 0;
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
             }
+//bookmark button click 4 slide out - replaced
             else if (historyCheck == 1) {
               // Clear the previous button symbol.
               // XY coordinates.
@@ -7410,22 +9040,11 @@ if (buttonTextOne12XStartCoordinate > 255) {
               clearArea[15] = historyButton[19];
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
-              historyButtonPolyfill[8] = gcID.one + gcIDSix;
+                //historyButtonPolyfill[8] = gcID.one + gcIDSix;
               historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
               borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
-
-              // 'write()' the 'keyInput' to the user input window using 'textBorder' X and Y.
-              //printf("keyInputText[12]: %d  keyInputText[13]: %d\n", textBorder[12] - 15 + textBorder[16], textBorder[13] + textBorder[17]);
-              // Overflow for the y coordinate
-              if ((textBorder[14] + 22.5) > 255) {
-                keyInputText[14] = (textBorder[14] + 55) - 255;
-                keyInputText[15] = textBorder[15] + 1 ;
-              }
-              else {
-                keyInputText[14] = textBorder[14] + 55;
-                keyInputText[15] = textBorder[15];
-              }
               historyCheck = 0;
+
               // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
               i = 0;      // x
               m = 10;     // radius
@@ -7433,8 +9052,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
               k = 1 - j;  // P = 1 - R
               // The loop draws points 0-j at the same time for each 1/8 of the circle.
               // Offset centers the circle.
+
               xOffset = 12;
-              yOffset = -7;
+              yOffset = 12;
 
               while (i <= j) {
                 // Visually starts drawing at the bottom of the circle since
@@ -7463,15 +9083,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   // 1) (x, -y)
                   // First point.
                   polyLine[12] = (historyButton[12] + xOffset) + i;
-                  polyLine[13] = buttonText[1][13];
-                  polyLine[14] = (buttonText[1][14] + yOffset) - j;
-                  polyLine[15] = buttonText[1][15];
+                  polyLine[13] = historyButton[13];
+                  polyLine[14] = (historyButton[14] + yOffset) - j;
+                  polyLine[15] = historyButton[15];
                   // 8) (-x, -y)
                   // Second point.
                   polyLine[16] = (historyButton[12] + xOffset) - i;
-                  polyLine[17] = buttonText[1][13];
-                  polyLine[18] = (buttonText[1][14] + yOffset) - j;
-                  polyLine[19] = buttonText[1][15];
+                  polyLine[17] = historyButton[13];
+                  polyLine[18] = (historyButton[14] + yOffset) - j;
+                  polyLine[19] = historyButton[15];
                   // Third point.
                   polyLine[20] = polyLine[16];
                   polyLine[21] = polyLine[17];
@@ -7481,15 +9101,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   // 4) (x, y)
                   // First point.
                   polyLine[12] = (historyButton[12] + xOffset) + i;
-                  polyLine[13] = buttonText[1][13];
-                  polyLine[14] = (buttonText[1][14] + yOffset) + j;
-                  polyLine[15] = buttonText[1][15];
+                  polyLine[13] = historyButton[13];
+                  polyLine[14] = (historyButton[14] + yOffset) + j;
+                  polyLine[15] = historyButton[15];
                   // 5) (-x, y)
                   // Second point.
                   polyLine[16] = (historyButton[12] + xOffset) - i;
-                  polyLine[17] = buttonText[1][13];
-                  polyLine[18] = (buttonText[1][14] + yOffset) + j;
-                  polyLine[19] = buttonText[1][15];
+                  polyLine[17] = historyButton[13];
+                  polyLine[18] = (historyButton[14] + yOffset) + j;
+                  polyLine[19] = historyButton[15];
                   // Third point.
                   polyLine[20] = polyLine[16];
                   polyLine[21] = polyLine[17];
@@ -7502,9 +9122,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 if (i > 4) {
                   // 1) (x, -y)
                   polyPoint[12] = (historyButton[12] + xOffset) + i;
-                  polyPoint[13] = buttonText[1][13];
-                  polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-                  polyPoint[15] = buttonText[1][15];
+                  polyPoint[13] = historyButton[13];
+                  polyPoint[14] = (historyButton[14] + yOffset) - j;
+                  polyPoint[15] = historyButton[15];
                   polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                   // 1 and 4 right vertical line coordinate 'write()'.
                   if (i == j) {
@@ -7516,9 +9136,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   }
                   // 4) (x, y)
                   polyPoint[12] = (historyButton[12] + xOffset) + i;
-                  polyPoint[13] = buttonText[1][13];
-                  polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-                  polyPoint[15] = buttonText[1][15];
+                  polyPoint[13] = historyButton[13];
+                  polyPoint[14] = (historyButton[14] + yOffset) + j;
+                  polyPoint[15] = historyButton[15];
                   polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                   // 1 and 4 right vertical line coordinate 'write()' uses the last coordinate.
                   if (i == j) {
@@ -7536,9 +9156,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   }
                   // 5) (-x, y)
                   polyPoint[12] = (historyButton[12] + xOffset) - i;
-                  polyPoint[13] = buttonText[1][13];
-                  polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-                  polyPoint[15] = buttonText[1][15];
+                  polyPoint[13] = historyButton[13];
+                  polyPoint[14] = (historyButton[14] + yOffset) + j;
+                  polyPoint[15] = historyButton[15];
                   polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                   // 5 and 8 left vertical line coordinate 'write()'.
                   if (i == j) {
@@ -7550,9 +9170,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   }
                   // 8) (-x, -y)
                   polyPoint[12] = (historyButton[12] + xOffset) - i;
-                  polyPoint[13] = buttonText[1][13];
-                  polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-                  polyPoint[15] = buttonText[1][15];
+                  polyPoint[13] = historyButton[13];
+                  polyPoint[14] = (historyButton[14] + yOffset) - j;
+                  polyPoint[15] = historyButton[15];
                   polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
                   // 5 and 8 left vertical line coordinate 'write()'.
                   if (i == j) {
@@ -7575,15 +9195,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
               // 'write()' the 'screen' and 'keyboard' for the button.
               // 'screen' first point.
               polyLine[12] = (historyButton[12] + xOffset) - 2;
-              polyLine[13] = buttonText[1][13];
-              polyLine[14] = (buttonText[1][14] + yOffset) - 5;
-              polyLine[15] = buttonText[1][15];
+              polyLine[13] = historyButton[13];
+              polyLine[14] = (historyButton[14] + yOffset) - 5;
+              polyLine[15] = historyButton[15];
               // 8) (-x, -y)
               // Second point.
               polyLine[16] = (historyButton[12] + xOffset) + 3;
-              polyLine[17] = buttonText[1][13];
-              polyLine[18] = (buttonText[1][14] + yOffset) - 5;
-              polyLine[19] = buttonText[1][15];
+              polyLine[17] = historyButton[13];
+              polyLine[18] = (historyButton[14] + yOffset) - 5;
+              polyLine[19] = historyButton[15];
               // Third point.
               polyLine[20] = polyLine[16];
               polyLine[21] = polyLine[17];
@@ -7597,15 +9217,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 //printf("i %d  j %d\n", i, j);
                 // First point.
                 polyLine[12] = (historyButton[12] + xOffset) + (i-1);
-                polyLine[13] = buttonText[1][13];
-                polyLine[14] = (buttonText[1][14] + yOffset) + (j-1); // -1;
-                polyLine[15] = buttonText[1][15];
+                polyLine[13] = historyButton[13];
+                polyLine[14] = (historyButton[14] + yOffset) + (j-1); // -1;
+                polyLine[15] = historyButton[15];
                 // 8) (-x, -y)
                 // Second point.
                 polyLine[16] = (historyButton[12] + xOffset) + (i-1);
-                polyLine[17] = buttonText[1][13];
-                polyLine[18] = (buttonText[1][14] + yOffset) + j;
-                polyLine[19] = buttonText[1][15];
+                polyLine[17] = historyButton[13];
+                polyLine[18] = (historyButton[14] + yOffset) + j;
+                polyLine[19] = historyButton[15];
                 // Third point is repeated.
                 polyLine[20] = polyLine[16];
                 polyLine[21] = polyLine[17];
@@ -7629,58 +9249,178 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 }
               }
 
-              // Clear the window before.
-              clearArea[8] = 0;
-              clearArea[9] = 0;
-              clearArea[10] = historyWindow[14];
-              clearArea[11] = historyWindow[15];
-              //
-              //
-              clearArea[14] = historyWindow[18] + 1; // todo y overflow
-              clearArea[15] = historyWindow[19];
-              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+///////////
 
               // 'historyWindow' slide out animation.
               // x, y
+              // y coordinate overflow -  previously + 2
+              if ((buttonBorder[4][18] * 3) + 21 < 256 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21;
+                historyWindowBorder[19] = 0;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 255 && (buttonBorder[4][18] * 3) + 21 < 511 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 255;
+                historyWindowBorder[19] = 1;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 510 && (buttonBorder[4][18] * 3) + 21 < 766 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 510;
+                historyWindowBorder[19] = 2;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 765 && (buttonBorder[4][18] * 3) + 21 < 1021 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 765;
+                historyWindowBorder[19] = 3;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1020 && (buttonBorder[4][18] * 3) + 21 < 1276 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1020;
+                historyWindowBorder[19] = 4;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1275 && (buttonBorder[4][18] * 3) + 21 < 1531 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1275;
+                historyWindowBorder[19] = 5;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1530 && (buttonBorder[4][18] * 3) + 21 < 1786 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1530;
+                historyWindowBorder[19] = 6;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 1785 && (buttonBorder[4][18] * 3) + 21 < 2041 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1785;
+                historyWindowBorder[19] = 7;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2040 && (buttonBorder[4][18] * 3) + 21 < 2296 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2040;
+                historyWindowBorder[19] = 8;
+              }
+              else if ( (buttonBorder[4][18] * 3) + 21 > 2295 && (buttonBorder[4][18] * 3) + 21 < 2551 ) {
+                historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2295;
+                historyWindowBorder[19] = 9;
+              }
+
               historyWindow[12] = 0;
               historyWindow[13] = 0;
               historyWindow[14] = buttonBorder[8][14];
               historyWindow[15] = buttonBorder[8][15];
               // width, height  + n to cover the borders.
-              historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
-              historyWindow[19] = buttonBorder[4][19];
+              historyWindow[18] = historyWindowBorder[18];
+              historyWindow[19] = historyWindowBorder[19];
+
               historyWindowBorder[12] = 0;
               historyWindowBorder[13] = 0;
               historyWindowBorder[14] = buttonBorder[8][14];
               historyWindowBorder[15] = buttonBorder[8][15];
-              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
-              historyWindowBorder[19] = buttonBorder[4][19];
+
+              // Clear the window before.
+              clearArea[8] = 0;
+              clearArea[9] = 0;
+              clearArea[10] = historyWindowBorder[14];
+              clearArea[11] = historyWindowBorder[15];
+              //
+              //
+              clearArea[14] = historyWindowBorder[18];
+              clearArea[15] = historyWindowBorder[19];
+              clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
               i = 0;
               j = 0;
               //while (i < ( (buttonBorder[4][16] * 4) + 20 + 1) ) {      // 5
               // Increasing the number and modulo division by a decimal place determines speed.
-              while (i < 25000) {
+              while (i < 90000) {
                 if (i % 100 == 0) {
-
                   // Clears the entire width of the history window.
                 // might have to clear sections instead of the entire window
                   //clearArea[12] = (buttonBorder[4][16] * 4) + 20 + 2;
-                  clearArea[12] = j+5;
-                  clearArea[13] = buttonBorder[4][17];
+                  // y coordinate overflow
+                  if (j + 5 < 256 ) {
+                    clearArea[12] = j + 5;
+                    clearArea[13] = 0;
+                  }
+                  else if ( j + 5 > 255 && j + 5 < 511 ) {
+                    clearArea[12] = j + 5 - 255;
+                    clearArea[13] = 1;
+                  }
+                  else if ( j + 5 > 510 && j + 5 < 766 ) {
+                    clearArea[12] = j + 5 - 510;
+                    clearArea[13] = 2;
+                  }
+                  else if ( j + 5 > 765 && j + 5 < 1021 ) {
+                    clearArea[12] = j + 5 - 765;
+                    clearArea[13] = 3;
+                  }
+                  else if ( j + 5 > 1020 && j + 5 < 1276 ) {
+                    clearArea[12] = j + 5 - 1020;
+                    clearArea[13] = 4;
+                  }
+                  else if ( j + 5 > 1275 && j + 5 < 1531 ) {
+                    clearArea[12] = j + 5 - 1275;
+                    clearArea[13] = 5;
+                  }
+                  else if ( j + 5 > 1530 && j + 5 < 1786 ) {
+                    clearArea[12] = j + 5 - 1530;
+                    clearArea[13] = 6;
+                  }
+                  else if ( j + 5 > 1785 && j + 5 < 2041 ) {
+                    clearArea[12] = j + 5 - 1785;
+                    clearArea[13] = 7;
+                  }
+                  else if ( j + 5 > 2040 && j + 5 < 2296 ) {
+                    clearArea[12] = j + 5 - 2040;
+                    clearArea[13] = 8;
+                  }
+                  else if ( j + 5 > 2295 && j + 5 < 2551 ) {
+                    clearArea[12] = j + 5 - 2295;
+                    clearArea[13] = 9;
+                  }
                   clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-
-
-                  historyWindow[16] = j; // (buttonBorder[4][16] * i) + 20 + 1
-                  historyWindow[17] = buttonBorder[4][17];
+                  // y coordinate overflow
+                  if (j < 256 ) {
+                    historyWindowBorder[16] = j;
+                    historyWindowBorder[17] = 0;
+                  }
+                  else if ( j > 255 && j < 511 ) {
+                    historyWindowBorder[16] = j - 255;
+                    historyWindowBorder[17] = 1;
+                  }
+                  else if ( j > 510 && j < 766 ) {
+                    historyWindowBorder[16] = j - 510;
+                    historyWindowBorder[17] = 2;
+                  }
+                  else if ( j > 765 && j < 1021 ) {
+                    historyWindowBorder[16] = j - 765;
+                    historyWindowBorder[17] = 3;
+                  }
+                  else if ( j > 1020 && j < 1276 ) {
+                    historyWindowBorder[16] = j - 1020;
+                    historyWindowBorder[17] = 4;
+                  }
+                  else if ( j > 1275 && j < 1531 ) {
+                    historyWindowBorder[16] = j - 1275;
+                    historyWindowBorder[17] = 5;
+                  }
+                  else if ( j > 1530 && j < 1786 ) {
+                    historyWindowBorder[16] = j - 1530;
+                    historyWindowBorder[17] = 6;
+                  }
+                  else if ( j > 1785 && j < 2041 ) {
+                    historyWindowBorder[16] = j - 1785;
+                    historyWindowBorder[17] = 7;
+                  }
+                  else if ( j > 2040 && j < 2296 ) {
+                    historyWindowBorder[16] = j - 2040;
+                    historyWindowBorder[17] = 8;
+                  }
+                  else if ( j > 2295 && j < 2551 ) {
+                    historyWindowBorder[16] = j - 2295;
+                    historyWindowBorder[17] = 9;
+                  }
+                  //printf("    i %d   j %d    x %d\n", i, j, ((buttonBorder[4][16] * 3) + 50 + 20 + 2) );
+                  historyWindow[16] = historyWindowBorder[16];
+                  historyWindow[17] = historyWindowBorder[17];
                   historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
-
-                  historyWindowBorder[16] = j;
-                  historyWindowBorder[17] = buttonBorder[4][17];
                   historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
-                  if (j == ( (buttonBorder[4][16] * 4) + 20 + 2) ) {
+
+                  if (j == ( (buttonBorder[4][16] * 3) + 50 + 21) ) {
                     break;
                   }
+
                   j++;
                   //printf("j %d  x %d %d\n", j, historyWindow[16], historyWindow[17]);
                 }
@@ -7694,6 +9434,8 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 //printf("i %d\n", i);
                 i++;
               }
+////////////////////////
+
               // Remove the delay graphic polyPoint 'write()'.
               // Might not exist but X11 probably uses memory to count.
               clearArea[8] = 0;
@@ -7707,9 +9449,48 @@ if (buttonTextOne12XStartCoordinate > 255) {
               clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
               // Scroll wheel track.
-            //todo overflow
-              scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
-              scrollBackgroundPolyfill[13] = historyWindowBorder[13];
+              // x coordinate overflow
+              if ((historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 256 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10);
+                scrollBackgroundPolyfill[13] = 0;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 255 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 511 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 255;
+                scrollBackgroundPolyfill[13] = 1;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 510 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 766 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 510;
+                scrollBackgroundPolyfill[13] = 2;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 765 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1021 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 765;
+                scrollBackgroundPolyfill[13] = 3;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1020 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1276 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1020;
+                scrollBackgroundPolyfill[13] = 4;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1275 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1531 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1275;
+                scrollBackgroundPolyfill[13] = 5;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1530 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1786 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1530;
+                scrollBackgroundPolyfill[13] = 6;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1785 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2041 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1785;
+                scrollBackgroundPolyfill[13] = 7;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2040 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2296 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2040;
+                scrollBackgroundPolyfill[13] = 8;
+              }
+              else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2295 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2551 ) {
+                scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2295;
+                scrollBackgroundPolyfill[13] = 9;
+              }
+
               scrollBackgroundPolyfill[14] = historyWindowBorder[14];
               scrollBackgroundPolyfill[15] = historyWindowBorder[15];
 
@@ -7718,6 +9499,207 @@ if (buttonTextOne12XStartCoordinate > 255) {
               scrollBackgroundPolyfill[18] = historyWindowBorder[18];
               scrollBackgroundPolyfill[19] = historyWindowBorder[19];
               scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+              if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 256 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15);
+                clearHistoryPolyfill[13] = 0;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 255 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 511 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 255;
+                clearHistoryPolyfill[13] = 1;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 510 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 766 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 510;
+                clearHistoryPolyfill[13] = 2;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 765 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1021 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 765;
+                clearHistoryPolyfill[13] = 3;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1020 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1276 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1020;
+                clearHistoryPolyfill[13] = 4;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1275 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1531 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1275;
+                clearHistoryPolyfill[13] = 5;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1530 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1786 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1530;
+                clearHistoryPolyfill[13] = 6;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1785 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2041 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1785;
+                clearHistoryPolyfill[13] = 7;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2040 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2296 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2040;
+                clearHistoryPolyfill[13] = 8;
+              }
+              else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2295 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2551 ) {
+                clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2295;
+                clearHistoryPolyfill[13] = 9;
+              }
+
+              // y coordinate overflow
+              if ((historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 256 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20;
+                clearHistoryPolyfill[15] = 0;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 255 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 511 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 255;
+                clearHistoryPolyfill[15] = 1;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 510 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 766 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 510;
+                clearHistoryPolyfill[15] = 2;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 765 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1021 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 765;
+                clearHistoryPolyfill[15] = 3;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1276 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1020;
+                clearHistoryPolyfill[15] = 4;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1531 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1275;
+                clearHistoryPolyfill[15] = 5;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1786 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1530;
+                clearHistoryPolyfill[15] = 6;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2041 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1785;
+                clearHistoryPolyfill[15] = 7;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2296 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2040;
+                clearHistoryPolyfill[15] = 8;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2551 ) {
+                clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2295;
+                clearHistoryPolyfill[15] = 9;
+              }
+              //
+              clearHistoryPolyfill[16] = 50;
+              clearHistoryPolyfill[17] = 0;
+              clearHistoryPolyfill[18] = 20;
+              clearHistoryPolyfill[19] = 0;
+              //printf("  x %d %d  wd %d %d\n", clearHistoryPolyfill[12], clearHistoryPolyfill[13], clearHistoryPolyfill[16], clearHistoryPolyfill[17]);
+              //clearHistoryPolyfill[8] = gcID.one + gcIDFour;
+              clearHistoryPolyfillWrite = write(sock, clearHistoryPolyfill, sizeof(clearHistoryPolyfill));
+              historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+
+              // 'write()' the 'Clear' text.
+              // x coordinate overflow
+              if (clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 256 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9;
+                clearHistoryButton[1] = 0;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 255 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 511 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 255;
+                clearHistoryButton[1] = 1;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 510 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 766 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 510;
+                clearHistoryButton[1] = 2;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 765 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1021 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 765;
+                clearHistoryButton[1] = 3;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1020 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1276 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1020;
+                clearHistoryButton[1] = 4;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1275 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1531 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1275;
+                clearHistoryButton[1] = 5;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1530 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1786 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1530;
+                clearHistoryButton[1] = 6;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1785 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2041 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1785;
+                clearHistoryButton[1] = 7;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2040 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2296 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2040;
+                clearHistoryButton[1] = 8;
+              }
+              else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2295 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2551 ) {
+                clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2295;
+                clearHistoryButton[1] = 9;
+              }
+
+              // y coordinate overflow
+              if (clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 256 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12;
+                clearHistoryButton[3] = 0;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 255 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 511 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 255;
+                clearHistoryButton[3] = 1;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 510 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 766 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 510;
+                clearHistoryButton[3] = 2;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 765 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1021 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 765;
+                clearHistoryButton[3] = 3;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1020 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1276 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1020;
+                clearHistoryButton[3] = 4;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1275 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1531 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1275;
+                clearHistoryButton[3] = 5;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1530 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1786 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1530;
+                clearHistoryButton[3] = 6;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1785 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2041 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1785;
+                clearHistoryButton[3] = 7;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2040 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2296 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2040;
+                clearHistoryButton[3] = 8;
+              }
+              else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2295 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2551 ) {
+                clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2295;
+                clearHistoryButton[3] = 9;
+              }
+              clearIterator = 0;
+              while (clearIterator < sizeof(clearHistoryText)) {
+              //  printf("clearHistoryText[%d]  %c\n", clearIterator, clearHistoryText[clearIterator]);
+                //printf("  eventCode 4 x %d %d\n", clearHistoryButton[0], clearHistoryButton[1]);
+                //printf("  y %d %d\n", clearHistoryButton[2], clearHistoryButton[3]);
+                clearHistory[12] = clearHistoryButton[0]; // X
+                clearHistory[13] = clearHistoryButton[1];
+                clearHistory[14] = clearHistoryButton[2]; // Y
+                clearHistory[15] = clearHistoryButton[3];
+                clearHistory[18] = clearHistoryText[clearIterator];  // The text strings (STRING8).
+                clearHistoryWrite = write(sock, clearHistory, sizeof(clearHistory));
+                clearHistory[12] += 7;
+                // y coordinate overflow
+                if (clearHistory[12] < 256 ) {
+                  clearHistoryButton[0] = clearHistory[12];
+                  clearHistoryButton[1] = clearHistory[13];
+                }
+                else if ( clearHistory[12] > 255 ) {
+                  clearHistoryButton[0] = clearHistory[12] - 255;
+                  clearHistoryButton[1] = clearHistory[13] + 1;
+                }
+                clearIterator++;
+              }
+///////////////
               // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
               i = 0;
               // When the amount of expressions exceed the vertical window.
@@ -7739,86 +9721,97 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 i = 0;
                 m = 0;
               }
-              // Clear history background fill.
-          // todo overflow
-              //printf("X %d %d wd %d %d\n", historyWindow[12], historyWindow[13], historyWindow[16], historyWindow[17]);
-                                      //  historyWindow /2                          scroll background and 1/2 width of the clear button
-              clearHistoryPolyfill[12] = ((historyWindow[12] + historyWindow[16]) / 2) - 10 - 15;
-              clearHistoryPolyfill[13] = historyWindow[13];
-              if ( ((historyWindow[14] + historyWindow[18]) - 20) > 255) {
-                clearHistoryPolyfill[14] = ((historyWindow[14] + historyWindow[18]) - 20) - 255;
-                clearHistoryPolyfill[15] = historyWindow[15] + 1;
-              }
-              else {
-                clearHistoryPolyfill[14] = (historyWindow[14] + historyWindow[18]) - 20;
-                clearHistoryPolyfill[15] = historyWindow[15];
-              }
-              clearHistoryPolyfill[16] = 50;
-              clearHistoryPolyfill[17] = 0;
-              clearHistoryPolyfill[18] = 20;
-              clearHistoryPolyfill[19] = 0;
-              //printf("  x %d %d  wd %d %d\n", clearHistoryPolyfill[12], clearHistoryPolyfill[13], clearHistoryPolyfill[16], clearHistoryPolyfill[17]);
-              //clearHistoryPolyfill[8] = gcID.one + gcIDFour;
-              clearHistoryPolyfillWrite = write(sock, clearHistoryPolyfill, sizeof(clearHistoryPolyfill));
-              // 'write()' the 'Clear' text.
-              clearIterator = 0;
-              // todo overflow
-              if (clearHistoryPolyfill[12] + 9 > 255) {
-                clearHistoryButton[0] = clearHistoryPolyfill[12] + 9 - 255;
-                clearHistoryButton[1] = clearHistoryPolyfill[13] + 1;
-              }
-              else {
-                clearHistoryButton[0] = clearHistoryPolyfill[12] + 9;
-                clearHistoryButton[1] = clearHistoryPolyfill[13];
-              }
-              if (clearHistoryPolyfill[14] + 10 > 255) {
-                clearHistoryButton[2] = clearHistoryPolyfill[14] + 12 - 255;
-                clearHistoryButton[3] = clearHistoryPolyfill[15] + 1;
-              }
-              else {
-                clearHistoryButton[2] = clearHistoryPolyfill[14] + 12;
-                clearHistoryButton[3] = clearHistoryPolyfill[15];
-              }
-              while (clearIterator < sizeof(clearHistoryText)) {
-              //  printf("clearHistoryText[%d]  %c\n", clearIterator, clearHistoryText[clearIterator]);
-                //printf("  eventCode 4 x %d %d\n", clearHistoryButton[0], clearHistoryButton[1]);
-                //printf("  y %d %d\n", clearHistoryButton[2], clearHistoryButton[3]);
-                clearHistory[12] = clearHistoryButton[0]; // X
-                clearHistory[13] = clearHistoryButton[1];
-                clearHistory[14] = clearHistoryButton[2]; // Y
-                clearHistory[15] = clearHistoryButton[3];
-                clearHistory[18] = clearHistoryText[clearIterator];  // The text strings (STRING8).
-                clearHistoryWrite = write(sock, clearHistory, sizeof(clearHistory));
-                clearHistoryButton[0] += 7;
-              // todo overflow
-                if (clearHistoryButton[0] > 255) {
-                  clearHistoryButton[0] -= 255;
-                  clearHistoryButton[1] += 1;
-                }
-                //else {
-                  //;
-                //}
-                clearIterator++;
-              }
-              //printf("i %d  total len %d\n", i, charKeyInputAnswerLength);
-              // todo xy overflow
+
               // Decrease scroll button size every 'n' 'scrollM'
               // Button height and y coordinate is based on number of calculations over the window
           // doesnt totally work unless convert to int and divide or use powers of two
           // maximum calculations: 51
-              scrollButtonHeight = (historyWindow[18] / ( totalCalculations - (visibleCalculations-1)));
-              scrollButtonPolyfill[12] = historyWindow[12] + historyWindow[16] - 10;
-              scrollButtonPolyfill[13] = historyWindow[13];
               //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
               if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
-                if (historyWindow[14] + ( scrollButtonHeight * scrollM ) > 255) {
-                  scrollButtonPolyfill[14] = (historyWindow[14] + ( scrollButtonHeight * scrollM )) - 255;
-                  scrollButtonPolyfill[15] = historyWindow[15] + 1;
-                }
-                else {
-                  scrollButtonPolyfill[14] = historyWindow[14] + ( scrollButtonHeight * scrollM );
-                  scrollButtonPolyfill[15] = historyWindow[15];
-                }
+
+              scrollButtonHeight = (historyWindow[18] / ( totalCalculations - (visibleCalculations-1)));
+              // x coordinate overflow
+              if (historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 256 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10;
+                scrollButtonPolyfill[13] = 0;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 255 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 511 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 255;
+                scrollButtonPolyfill[13] = 1;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 510 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 766 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 510;
+                scrollButtonPolyfill[13] = 2;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 765 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1021 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 765;
+                scrollButtonPolyfill[13] = 3;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1020 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1276 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1020;
+                scrollButtonPolyfill[13] = 4;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1275 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1531 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1275;
+                scrollButtonPolyfill[13] = 5;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1530 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1786 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1530;
+                scrollButtonPolyfill[13] = 6;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1785 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2041 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1785;
+                scrollButtonPolyfill[13] = 7;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2040 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2296 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2040;
+                scrollButtonPolyfill[13] = 8;
+              }
+              else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2295 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2551 ) {
+                scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2295;
+                scrollButtonPolyfill[13] = 9;
+              }
+              // y coordinate overflow
+              if (historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 256 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM );
+                scrollButtonPolyfill[15] = 0;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 255 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 511 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 255;
+                scrollButtonPolyfill[15] = 1;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 510 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 766 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 510;
+                scrollButtonPolyfill[15] = 2;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 765 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1021 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 765;
+                scrollButtonPolyfill[15] = 3;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1020 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1276 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1020;
+                scrollButtonPolyfill[15] = 4;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1275 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1531 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1275;
+                scrollButtonPolyfill[15] = 5;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1530 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1786 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1530;
+                scrollButtonPolyfill[15] = 6;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1785 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2041 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1785;
+                scrollButtonPolyfill[15] = 7;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2040 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2296 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2040;
+                scrollButtonPolyfill[15] = 8;
+              }
+              else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2295 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2551 ) {
+                scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2295;
+                scrollButtonPolyfill[15] = 9;
+              }
                 //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
                 scrollButtonPolyfill[16] = 10;
                 scrollButtonPolyfill[17] = 0;
@@ -7826,17 +9819,49 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 scrollButtonPolyfill[19] = 0;
                 scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
               }
-              // Initial 'y' coordinate. Incremented after every arithmatic in the loop.
-              // Overflow for the initial y coordinate
-              if ((historyWindow[14] + 20 ) > 255) {
-                keyInputText[14] = ( historyWindow[14] + 20 ) - 255;
-                keyInputText[15] = historyWindow[15] + 1 ;
-              }
-              else {
-                keyInputText[14] = historyWindow[14] + 20;
-                keyInputText[15] = historyWindow[15];
-              }
 
+              /////
+              // y coordinate overflow
+              if ((historyWindow[14] + (historyWindow[15] * 255) + 20) < 256 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20);
+                keyInputText[15] = 0;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 255 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 511 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 255;
+                keyInputText[15] = 1;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 510 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 766 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 510;
+                keyInputText[15] = 2;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 765 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1021 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 765;
+                keyInputText[15] = 3;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1276 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1020;
+                keyInputText[15] = 4;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1531 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1275;
+                keyInputText[15] = 5;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1786 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1530;
+                keyInputText[15] = 6;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2041 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1785;
+                keyInputText[15] = 7;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2296 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2040;
+                keyInputText[15] = 8;
+              }
+              else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2551 ) {
+                keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2295;
+                keyInputText[15] = 9;
+              }
               // 'm' and 'n' are responsible for tracking current length and increasing y coordinate.
               n = 1;
               // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
@@ -7848,62 +9873,62 @@ if (buttonTextOne12XStartCoordinate > 255) {
               // 'write()' the history input/output arithmatic 'charKeyInputAnswer[]' in the 'historyWindow'.
               while (i < charKeyInputAnswerLength) {
                 // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus 'j' for character spacing.
-                previousKeyInput12 = (historyWindow[12] + historyWindow[16] - k) + j;
+                previousKeyInput12 = (historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255) - k) + j;
                 //previousKeyInput12 = historyWindow[12] + j;
-                previousKeyInput13 = historyWindow[13] + historyWindow[17];
 
-                // Overflow for the decreasing x coordinate.
-                if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
-                  keyInputText[12] = previousKeyInput12 - 255;
-                  keyInputText[13] = previousKeyInput13 + 1;
-                }
-                else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
+// could probably delete this later
+//previousKeyInput13 = historyWindow[13] + historyWindow[17];
+
+                if (previousKeyInput12 < 255) {
                   keyInputText[12] = previousKeyInput12;
-                  keyInputText[13] = previousKeyInput13;
+                  keyInputText[13] = 0;
                 }
-                else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
-                  keyInputText[12] = previousKeyInput12 + 255;
-                  keyInputText[13] = previousKeyInput13 - 1;
+                // Overflow for the decreasing x coordinate.
+                else if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+                  keyInputText[12] = previousKeyInput12 - 255;
+                  keyInputText[13] = 1;
                 }
-                else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
-                  keyInputText[12] = previousKeyInput12 + 510;
-                  keyInputText[13] = previousKeyInput13 - 2;
+                else if ( previousKeyInput12 > 510 && previousKeyInput12 < 766 ) {
+                  keyInputText[12] = previousKeyInput12 - 510;
+                  keyInputText[13] = 2;
                 }
-                else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
-                  keyInputText[12] = previousKeyInput12 + 765;
-                  keyInputText[13] = previousKeyInput13 - 3;
+                else if ( previousKeyInput12 > 765 && previousKeyInput12 < 1021 ) {
+                  keyInputText[12] = previousKeyInput12 - 765;
+                  keyInputText[13] = 3;
                 }
-                else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
-                  keyInputText[12] = previousKeyInput12 + 1020;
-                  keyInputText[13] = previousKeyInput13 - 4;
+                else if ( previousKeyInput12 > 1020 && previousKeyInput12 < 1276 ) {
+                  keyInputText[12] = previousKeyInput12 - 1020;
+                  keyInputText[13] = 4;
                 }
-                else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
-                  keyInputText[12] = previousKeyInput12 + 1275;
-                  keyInputText[13] = previousKeyInput13 - 5;
+                else if ( previousKeyInput12 > 1275 && previousKeyInput12 < 1531 ) {
+                  keyInputText[12] = previousKeyInput12 - 1275;
+                  keyInputText[13] = 5;
                 }
-                else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
-                  keyInputText[12] = previousKeyInput12 + 1530;
-                  keyInputText[13] = previousKeyInput13 - 6;
+                else if ( previousKeyInput12 > 1530 && previousKeyInput12 < 1786 ) {
+                  keyInputText[12] = previousKeyInput12 - 1530;
+                  keyInputText[13] = 6;
                 }
-                else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
-                  keyInputText[12] = previousKeyInput12 + 1785;
-                  keyInputText[13] = previousKeyInput13 - 7;
+                else if ( previousKeyInput12 > 1785 && previousKeyInput12 < 2041 ) {
+                  keyInputText[12] = previousKeyInput12 - 1785;
+                  keyInputText[13] = 7;
                 }
-                else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
-                  keyInputText[12] = previousKeyInput12 + 2040;
-                  keyInputText[13] = previousKeyInput13 - 8;
+                else if ( previousKeyInput12 > 2040 && previousKeyInput12 < 2296 ) {
+                  keyInputText[12] = previousKeyInput12 - 2040;
+                  keyInputText[13] = 8;
                 }
-                else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
-                  keyInputText[12] = previousKeyInput12 + 2295;
-                  keyInputText[13] = previousKeyInput13 - 9;
+                else if ( previousKeyInput12 > 2295 && previousKeyInput12 < 2551 ) {
+                  keyInputText[12] = previousKeyInput12 - 2295;
+                  keyInputText[13] = 9;
                 }
+
                 // 'write()' if the text coordinate is greater than the left most text window boundary.
                 // Left most text window boundary.
                 if ( (keyInputText[13] > historyWindow[13]) || (keyInputText[13] == historyWindow[13] && keyInputText[12] >= historyWindow[12]) ) {
                   //printf("text %d %d  x coord %d %d\n", keyInputText[14], keyInputText[15], (historyWindow[14] + historyWindow[18]) - 255, 1);
                   //printf("y lim %d %d\n", historyWindow[14] + historyWindow[18] - 255, keyInputText[15]);
                   //printf("2nd lim %d %d\n", ((historyWindow[14] + historyWindow[18]) - 20) - 255, keyInputText[15] );
-                  if ( (keyInputText[15] < 1) || (keyInputText[15] == 1 && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 255 - 20))) {
+//                  if ( (keyInputText[15] < historyWindow[15]) || (keyInputText[15] == historyWindow[15] && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 20))) {
+                  if ( (keyInputText[14] + (keyInputText[15] * 255) ) <= ( historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 ) {
                     // Vertical coordinate limit.
                     // The text string.
                     keyInputText[18] = charKeyInputAnswer[i];
@@ -7929,24 +9954,91 @@ if (buttonTextOne12XStartCoordinate > 255) {
                   // 'm' is ordered '1-n' height of the window. 'historyWindow' shifts text upward when
                   // 'scrollM' is greater than 0 and the difference 'm - scrollM' retains the vertical spacing.
                   if (scrollM > 0) {
-                    if ((historyWindow[14] + 20 + ((m - scrollM) * 20) ) > 255) {
-                      keyInputText[14] = ( historyWindow[14] + 20 + ((m - scrollM) * 20) ) - 255;
-                      keyInputText[15] = historyWindow[15] + 1 ;
+
+                    if (( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 256 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) );
+                      keyInputText[15] = 0;
                     }
-                    else {
-                      keyInputText[14] = historyWindow[14] + 20 + ((m - scrollM) * 20);
-                      keyInputText[15] = historyWindow[15];
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 511 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 255;
+                      keyInputText[15] = 1;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 766 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 510;
+                      keyInputText[15] = 2;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1021 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 765;
+                      keyInputText[15] = 3;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1276 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1020;
+                      keyInputText[15] = 4;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1531 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1275;
+                      keyInputText[15] = 5;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1786 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1530;
+                      keyInputText[15] = 6;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2041 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1785;
+                      keyInputText[15] = 7;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2296 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2040;
+                      keyInputText[15] = 8;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2551 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2295;
+                      keyInputText[15] = 9;
                     }
                   }
                   else {
-                    if ((historyWindow[14] + 20 + (m * 20) ) > 255) {
-                      keyInputText[14] = ( historyWindow[14] + 20 + (m * 20) ) - 255;
-                      keyInputText[15] = historyWindow[15] + 1 ;
+                    ////
+                    if (( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 256 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) );
+                      keyInputText[15] = 0;
                     }
-                    else {
-                      keyInputText[14] = historyWindow[14] + 20 + (m * 20);
-                      keyInputText[15] = historyWindow[15];
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 511 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 255;
+                      keyInputText[15] = 1;
                     }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 766 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 510;
+                      keyInputText[15] = 2;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1021 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 765;
+                      keyInputText[15] = 3;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1276 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1020;
+                      keyInputText[15] = 4;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1531 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1275;
+                      keyInputText[15] = 5;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1786 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1530;
+                      keyInputText[15] = 6;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2041 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1785;
+                      keyInputText[15] = 7;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2296 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2040;
+                      keyInputText[15] = 8;
+                    }
+                    else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2551 ) {
+                      keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2295;
+                      keyInputText[15] = 9;
+                    }
+                    ////
                   }
                   // char spacing '10' * the length of the next expression.
                   k = (10 * keyInputAnswerLength[m]) + 25;
@@ -7960,14 +10052,44 @@ if (buttonTextOne12XStartCoordinate > 255) {
                 // Space incrementer.
                 j = j + 10;
               }
-              // history window border 'write()' otherwise the scroll background covers the top.
-              historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+///////////////
             }  // Closes the 'historyCheck == 1'
           }    // Closes the 'j' == 42
 
 
 
 ////
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
           // Check for the 'scrollBackgroundPolyfill' button click.
           // Changes the color to hover and increases or decreases the 'scrollM' integer that
@@ -8396,6 +10518,8 @@ if (buttonTextOne12XStartCoordinate > 255) {
         else if (button == 4 || button == 5) {
           // 'write()' the 'charKeyInputAnswer[i]' in the history window.
           if (historyCheck == 0) {
+
+/*
             // Clear the previous 'historyWindow' contents and 'write()'
             // Redefine the 'clearArea' opcode 61 packet to the current specifications.
             // XY coordinates.
@@ -8702,6 +10826,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
             historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
             historyWindowBorder[19] = buttonBorder[4][19];
             historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+*/
           } // Closes the 'historyCheck == 0'
         }   // Closes the 'if (button == 4 || button == 5)'
         j = 0;
@@ -8710,6 +10835,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
       // This is when the mouse button is released 'eventCode'.
         // 'charSkip' is '0' or the input window is full.
       else if (eventCode == 5) {
+
+
+/*
 
         // 'historyWindow' is out.
         if (historyCheck == 0) {
@@ -9029,6 +11157,8 @@ if (buttonTextOne12XStartCoordinate > 255) {
           historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
         }  // Closes the 'historyCheck == 0'
         j = 0;
+*/
+
 /*
         printf("    j %d  input:%c  charSkip: %d\n", j, keyInput, charSkip);
 
@@ -10314,6 +12444,11 @@ if (buttonTextOne12XStartCoordinate > 255) {
           historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
         }
         borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
+
+
+
+
+
         // Changes 'clearHistoryWindow' button when hovered.
         // 'eventCode == 6'
         if (j == 0 && historyCheck == 0) {
@@ -10453,9 +12588,31 @@ if (buttonTextOne12XStartCoordinate > 255) {
           // Return 'j' back to '0'.
           j = 0;
         } // Closes 'clearHistory' button hover.
+
+
+
+
+
+
+//bookmark2 - eventCode 6
         if (historyCheck == 1) {
-          //historyCheck = 1;
+          // Redefine the 'clearArea' opcode 61 packet to the current specifications.
+          // XY coordinates.
+          clearArea[8] = historyButton[12];
+          clearArea[9] = historyButton[13];
+          clearArea[10] = historyButton[14];
+          clearArea[11] = historyButton[15];
+          // Width and height.
+          clearArea[12] = historyButton[16];
+          clearArea[13] = historyButton[17];
+          clearArea[14] = historyButton[18];
+          clearArea[15] = historyButton[19];
+          clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
           //printf("write the history button\n");
+
+            //historyButtonPolyfill[8] = gcID.one + gcIDSix;
+          historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
+          borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
 
           // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
           i = 0;      // x
@@ -10465,7 +12622,7 @@ if (buttonTextOne12XStartCoordinate > 255) {
           // The loop draws points 0-j at the same time for each 1/8 of the circle.
           // Offset centers the circle.
           xOffset = 12;
-          yOffset = -7;
+          yOffset = 12;
 
           while (i <= j) {
             // Visually starts drawing at the bottom of the circle since
@@ -10483,22 +12640,22 @@ if (buttonTextOne12XStartCoordinate > 255) {
             // They are numbered clockwise.
             // 1) (x, -y)
             polyPoint[12] = (historyButton[12] + xOffset) + i;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = historyButton[14] + yOffset - j;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // These two arcs are not skipped
             // 2) (y, -x)
             polyPoint[12] = (historyButton[12] + xOffset) + j;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) - i;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) - i;
+            polyPoint[15] = historyButton[15];
             //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // 3) (y, x)
             polyPoint[12] = (historyButton[12] + xOffset) + j;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) + i;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) + i;
+            polyPoint[15] = historyButton[15];
             //polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
 
             // 'write()' the arrow using the last coordinate of the third 1/8.
@@ -10523,37 +12680,36 @@ if (buttonTextOne12XStartCoordinate > 255) {
 
             // 4) (x, y)
             polyPoint[12] = (historyButton[12] + xOffset) + i;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) + j;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // 5) (-x, y)
             polyPoint[12] = (historyButton[12] + xOffset) - i;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) + j;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // 6) (-y, -x)
             polyPoint[12] = (historyButton[12] + xOffset) - j;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) + i;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) + i;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // 7) (-y, -x)
             polyPoint[12] = (historyButton[12] + xOffset) - j;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) - i;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) - i;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             // 8) (-x, -y)
             polyPoint[12] = (historyButton[12] + xOffset) - i;
-            polyPoint[13] = buttonText[1][13];
-            polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-            polyPoint[15] = buttonText[1][15];
+            polyPoint[13] = historyButton[13];
+            polyPoint[14] = (historyButton[14] + yOffset) - j;
+            polyPoint[15] = historyButton[15];
             polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
             i++;
           }
-
           // gcIDSeven; - smaller font.
           // 'write()' the 'h'.
           historyText[12] = historyButton[12] + 7;                   // X
@@ -10566,11 +12722,6 @@ if (buttonTextOne12XStartCoordinate > 255) {
           historyText[19] = 0;
           buttonTextWrite = write(sock, historyText, sizeof(historyText));
         }
-
-
-
-
-
         else if (historyCheck == 0) {
           // Clear the previous button symbol.
           // XY coordinates.
@@ -10585,23 +12736,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
           clearArea[15] = historyButton[19];
           clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
 
-          // History button background fill.
-          historyButtonPolyfill[8] = gcID.one + gcIDSix;       // Four
+            //historyButtonPolyfill[8] = gcID.one + gcIDSix;
           historyButtonPolyfillWrite = write(sock, historyButtonPolyfill, sizeof(historyButtonPolyfill));
           borderRectangleWrite = write(sock, historyButton, sizeof(historyButton));
-
-          // 'write()' the 'keyInput' to the user input window using 'textBorder' X and Y.
-          //printf("keyInputText[12]: %d  keyInputText[13]: %d\n", textBorder[12] - 15 + textBorder[16], textBorder[13] + textBorder[17]);
-          // Overflow for the y coordinate
-          if ((textBorder[14] + 22.5) > 255) {
-            keyInputText[14] = (textBorder[14] + 55) - 255;
-            keyInputText[15] = textBorder[15] + 1 ;
-          }
-          else {
-            keyInputText[14] = textBorder[14] + 55;
-            keyInputText[15] = textBorder[15];
-          }
-          //historyCheck = 0;
 
           // Calculates the coordinates for one 45 degree arc and mirrors for the other 7.
           i = 0;      // x
@@ -10610,8 +12747,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
           k = 1 - j;  // P = 1 - R
           // The loop draws points 0-j at the same time for each 1/8 of the circle.
           // Offset centers the circle.
+
           xOffset = 12;
-          yOffset = -7;
+          yOffset = 12;
 
           while (i <= j) {
             // Visually starts drawing at the bottom of the circle since
@@ -10640,15 +12778,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
               // 1) (x, -y)
               // First point.
               polyLine[12] = (historyButton[12] + xOffset) + i;
-              polyLine[13] = buttonText[1][13];
-              polyLine[14] = (buttonText[1][14] + yOffset) - j;
-              polyLine[15] = buttonText[1][15];
+              polyLine[13] = historyButton[13];
+              polyLine[14] = (historyButton[14] + yOffset) - j;
+              polyLine[15] = historyButton[15];
               // 8) (-x, -y)
               // Second point.
               polyLine[16] = (historyButton[12] + xOffset) - i;
-              polyLine[17] = buttonText[1][13];
-              polyLine[18] = (buttonText[1][14] + yOffset) - j;
-              polyLine[19] = buttonText[1][15];
+              polyLine[17] = historyButton[13];
+              polyLine[18] = (historyButton[14] + yOffset) - j;
+              polyLine[19] = historyButton[15];
               // Third point.
               polyLine[20] = polyLine[16];
               polyLine[21] = polyLine[17];
@@ -10658,15 +12796,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
               // 4) (x, y)
               // First point.
               polyLine[12] = (historyButton[12] + xOffset) + i;
-              polyLine[13] = buttonText[1][13];
-              polyLine[14] = (buttonText[1][14] + yOffset) + j;
-              polyLine[15] = buttonText[1][15];
+              polyLine[13] = historyButton[13];
+              polyLine[14] = (historyButton[14] + yOffset) + j;
+              polyLine[15] = historyButton[15];
               // 5) (-x, y)
               // Second point.
               polyLine[16] = (historyButton[12] + xOffset) - i;
-              polyLine[17] = buttonText[1][13];
-              polyLine[18] = (buttonText[1][14] + yOffset) + j;
-              polyLine[19] = buttonText[1][15];
+              polyLine[17] = historyButton[13];
+              polyLine[18] = (historyButton[14] + yOffset) + j;
+              polyLine[19] = historyButton[15];
               // Third point.
               polyLine[20] = polyLine[16];
               polyLine[21] = polyLine[17];
@@ -10679,9 +12817,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
             if (i > 4) {
               // 1) (x, -y)
               polyPoint[12] = (historyButton[12] + xOffset) + i;
-              polyPoint[13] = buttonText[1][13];
-              polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-              polyPoint[15] = buttonText[1][15];
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - j;
+              polyPoint[15] = historyButton[15];
               polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
               // 1 and 4 right vertical line coordinate 'write()'.
               if (i == j) {
@@ -10693,9 +12831,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
               }
               // 4) (x, y)
               polyPoint[12] = (historyButton[12] + xOffset) + i;
-              polyPoint[13] = buttonText[1][13];
-              polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-              polyPoint[15] = buttonText[1][15];
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
               polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
               // 1 and 4 right vertical line coordinate 'write()' uses the last coordinate.
               if (i == j) {
@@ -10713,9 +12851,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
               }
               // 5) (-x, y)
               polyPoint[12] = (historyButton[12] + xOffset) - i;
-              polyPoint[13] = buttonText[1][13];
-              polyPoint[14] = (buttonText[1][14] + yOffset) + j;
-              polyPoint[15] = buttonText[1][15];
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) + j;
+              polyPoint[15] = historyButton[15];
               polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
               // 5 and 8 left vertical line coordinate 'write()'.
               if (i == j) {
@@ -10727,9 +12865,9 @@ if (buttonTextOne12XStartCoordinate > 255) {
               }
               // 8) (-x, -y)
               polyPoint[12] = (historyButton[12] + xOffset) - i;
-              polyPoint[13] = buttonText[1][13];
-              polyPoint[14] = (buttonText[1][14] + yOffset) - j;
-              polyPoint[15] = buttonText[1][15];
+              polyPoint[13] = historyButton[13];
+              polyPoint[14] = (historyButton[14] + yOffset) - j;
+              polyPoint[15] = historyButton[15];
               polyPointWrite = write(sock, polyPoint, sizeof(polyPoint));
               // 5 and 8 left vertical line coordinate 'write()'.
               if (i == j) {
@@ -10748,19 +12886,19 @@ if (buttonTextOne12XStartCoordinate > 255) {
             }
             i++;
           }
-
+/////////////
           // 'write()' the 'screen' and 'keyboard' for the button.
           // 'screen' first point.
           polyLine[12] = (historyButton[12] + xOffset) - 2;
-          polyLine[13] = buttonText[1][13];
-          polyLine[14] = (buttonText[1][14] + yOffset) - 5;
-          polyLine[15] = buttonText[1][15];
+          polyLine[13] = historyButton[13];
+          polyLine[14] = (historyButton[14] + yOffset) - 5;
+          polyLine[15] = historyButton[15];
           // 8) (-x, -y)
           // Second point.
           polyLine[16] = (historyButton[12] + xOffset) + 3;
-          polyLine[17] = buttonText[1][13];
-          polyLine[18] = (buttonText[1][14] + yOffset) - 5;
-          polyLine[19] = buttonText[1][15];
+          polyLine[17] = historyButton[13];
+          polyLine[18] = (historyButton[14] + yOffset) - 5;
+          polyLine[19] = historyButton[15];
           // Third point.
           polyLine[20] = polyLine[16];
           polyLine[21] = polyLine[17];
@@ -10774,15 +12912,15 @@ if (buttonTextOne12XStartCoordinate > 255) {
             //printf("i %d  j %d\n", i, j);
             // First point.
             polyLine[12] = (historyButton[12] + xOffset) + (i-1);
-            polyLine[13] = buttonText[1][13];
-            polyLine[14] = (buttonText[1][14] + yOffset) + (j-1); // -1;
-            polyLine[15] = buttonText[1][15];
+            polyLine[13] = historyButton[13];
+            polyLine[14] = (historyButton[14] + yOffset) + (j-1); // -1;
+            polyLine[15] = historyButton[15];
             // 8) (-x, -y)
             // Second point.
             polyLine[16] = (historyButton[12] + xOffset) + (i-1);
-            polyLine[17] = buttonText[1][13];
-            polyLine[18] = (buttonText[1][14] + yOffset) + j;
-            polyLine[19] = buttonText[1][15];
+            polyLine[17] = historyButton[13];
+            polyLine[18] = (historyButton[14] + yOffset) + j;
+            polyLine[19] = historyButton[15];
             // Third point is repeated.
             polyLine[20] = polyLine[16];
             polyLine[21] = polyLine[17];
@@ -10806,350 +12944,788 @@ if (buttonTextOne12XStartCoordinate > 255) {
             }
           }
 
-          // Clear the previous 'historyWindow' contents and 'write()'
-          // Redefine the 'clearArea' opcode 61 packet to the current specifications.
-          // XY coordinates.
-          clearArea[8] = historyWindow[12];
-          clearArea[9] = historyWindow[13];
-          clearArea[10] = historyWindow[14];
-          clearArea[11] = historyWindow[15];
-          // Width and height.
-          clearArea[12] = historyWindow[16];
-          clearArea[13] = historyWindow[17];
-          clearArea[14] = historyWindow[18];
-          clearArea[15] = historyWindow[19];
-          clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
-          // x, y
-          historyWindow[12] = 0;
-          historyWindow[13] = 0;
-          historyWindow[14] = buttonBorder[8][14];
-          historyWindow[15] = buttonBorder[8][15];
-          // width, height  + n to cover the borders.
-          historyWindow[16] = (buttonBorder[4][16] * 4) + 20 + 2;
-          historyWindow[17] = buttonBorder[4][17];
-          historyWindow[18] = (buttonBorder[4][18] * 3) + 20 + 2; // Number of buttons plus the two vertical gaps.
-          historyWindow[19] = buttonBorder[4][19];
-          historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+// bookmark 3 b - replaced - use for other not scrollWheel
 
-          // Scroll wheel track.
-        //todo overflow
-          scrollBackgroundPolyfill[12] = historyWindowBorder[12] + historyWindowBorder[16] - 10;
-          scrollBackgroundPolyfill[13] = historyWindowBorder[13];
-          scrollBackgroundPolyfill[16] = 10;
-          scrollBackgroundPolyfill[17] = 0;
-          scrollBackgroundPolyfill[8] = gcID.one + gcIDFour;
-          scrollBackgroundPolyfill[14] = historyWindowBorder[14];
-          scrollBackgroundPolyfill[15] = historyWindowBorder[15];
-          scrollBackgroundPolyfill[18] = historyWindowBorder[18];
-          scrollBackgroundPolyfill[19] = historyWindowBorder[19];
-          scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+//todo screenSizeZero/screenSizeOne 'buttonBorder' and 'buttonBorderOne'
+          if (screenCheckZero == 1) {
 
-          // Clear history background fill.
-        // todo overflow
-          //printf("X %d %d wd %d %d\n", historyWindow[12], historyWindow[13], historyWindow[16], historyWindow[17]);
-                                  //  historyWindow /2                          scroll background and 1/2 width of the clear button
-          clearHistoryPolyfill[12] = ((historyWindow[12] + historyWindow[16]) / 2) - 10 - 15;
-          clearHistoryPolyfill[13] = historyWindow[13];
-
-          if ( ((historyWindow[14] + historyWindow[18]) - 20) > 255) {
-          clearHistoryPolyfill[14] = ((historyWindow[14] + historyWindow[18]) - 20) - 255;
-          clearHistoryPolyfill[15] = historyWindow[15] + 1;
-          }
-          else {
-          clearHistoryPolyfill[14] = (historyWindow[14] + historyWindow[18]) - 20;
-          clearHistoryPolyfill[15] = historyWindow[15];
-          }
-          clearHistoryPolyfill[16] = 50;
-          clearHistoryPolyfill[17] = 0;
-          clearHistoryPolyfill[18] = 20;
-          clearHistoryPolyfill[19] = 0;
-          //printf("  x %d %d  wd %d %d\n", clearHistoryPolyfill[12], clearHistoryPolyfill[13], clearHistoryPolyfill[16], clearHistoryPolyfill[17]);
-          //clearHistoryPolyfill[8] = gcID.one + gcIDFour;
-          clearHistoryPolyfillWrite = write(sock, clearHistoryPolyfill, sizeof(clearHistoryPolyfill));
-          // 'write()' the 'Clear' text.
-          clearIterator = 0;
-          // todo overflow
-          if (clearHistoryPolyfill[12] + 9 > 255) {
-            clearHistoryButton[0] = clearHistoryPolyfill[12] + 9 - 255;
-            clearHistoryButton[1] = clearHistoryPolyfill[13] + 1;
-          }
-          else {
-            clearHistoryButton[0] = clearHistoryPolyfill[12] + 9;
-            clearHistoryButton[1] = clearHistoryPolyfill[13];
-          }
-          if (clearHistoryPolyfill[14] + 12 > 255) {
-            clearHistoryButton[2] = clearHistoryPolyfill[14] + 12 - 255;
-            clearHistoryButton[3] = clearHistoryPolyfill[15] + 1;
-          }
-          else {
-            clearHistoryButton[2] = clearHistoryPolyfill[14] + 12;
-            clearHistoryButton[3] = clearHistoryPolyfill[15];
-          }
-
-          while (clearIterator < sizeof(clearHistoryText)) {
-          //  printf("clearHistoryText[%d]  %c\n", clearIterator, clearHistoryText[clearIterator]);
-            //printf("  eventCode 6 x %d %d\n", clearHistoryButton[0], clearHistoryButton[1]);
-            //printf("  y %d %d\n", clearHistoryButton[2], clearHistoryButton[3]);
-
-            clearHistory[12] = clearHistoryButton[0]; // X
-            clearHistory[13] = clearHistoryButton[1];
-            clearHistory[14] = clearHistoryButton[2]; // Y
-            clearHistory[15] = clearHistoryButton[3];
-            clearHistory[18] = clearHistoryText[clearIterator];  // The text strings (STRING8).
-            clearHistoryWrite = write(sock, clearHistory, sizeof(clearHistory));
-
-            clearHistoryButton[0] += 7;
-          // todo overflow
-            if (clearHistoryButton[0] > 255) {
-              clearHistoryButton[0] -= 255;
-              clearHistoryButton[1] += 1;
+            // 'historyWindow' is exposed.
+            // x, y
+            // y coordinate overflow -  previously + 2
+            if ((buttonBorder[4][18] * 3) + 21 < 256 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21;
+              historyWindowBorder[19] = 0;
             }
-            //else {
-              //;
-            //}
-
-            clearIterator++;
-          }
-          // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
-          i = 0;
-          // When the amount of expressions exceed the vertical window.
-          // Increments 'i' using length from 'keyInputAnswerLength[]' via 'm'.
-          // The scroll up or down functionality is repeated in 'eventCode == 4' on
-          // button press '4' or '5' indicating input from the scroll wheel.
-          if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
-            // 'scrollM' tracks the number of increasing starting 'm' to increment the starting length 'i'.
-            m = scrollM;
-            previousNewM = m-1;
-            // Calculates the increased starting 'i'.
-            while (previousNewM >= 0) {
-              //printf("  i %d  len %d  m %d    %c\n", i, keyInputAnswerLength[m], m, charKeyInputAnswer[i]);
-              i = (i + keyInputAnswerLength[previousNewM]);
-              previousNewM--;
+            else if ( (buttonBorder[4][18] * 3) + 21 > 255 && (buttonBorder[4][18] * 3) + 21 < 511 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 255;
+              historyWindowBorder[19] = 1;
             }
-          }
-          else {
+            else if ( (buttonBorder[4][18] * 3) + 21 > 510 && (buttonBorder[4][18] * 3) + 21 < 766 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 510;
+              historyWindowBorder[19] = 2;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 765 && (buttonBorder[4][18] * 3) + 21 < 1021 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 765;
+              historyWindowBorder[19] = 3;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 1020 && (buttonBorder[4][18] * 3) + 21 < 1276 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1020;
+              historyWindowBorder[19] = 4;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 1275 && (buttonBorder[4][18] * 3) + 21 < 1531 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1275;
+              historyWindowBorder[19] = 5;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 1530 && (buttonBorder[4][18] * 3) + 21 < 1786 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1530;
+              historyWindowBorder[19] = 6;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 1785 && (buttonBorder[4][18] * 3) + 21 < 2041 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 1785;
+              historyWindowBorder[19] = 7;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 2040 && (buttonBorder[4][18] * 3) + 21 < 2296 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2040;
+              historyWindowBorder[19] = 8;
+            }
+            else if ( (buttonBorder[4][18] * 3) + 21 > 2295 && (buttonBorder[4][18] * 3) + 21 < 2551 ) {
+              historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 21 - 2295;
+              historyWindowBorder[19] = 9;
+            }
+            // Clear the previous 'historyWindow' contents and 'write()'
+            historyWindow[12] = 0;
+            historyWindow[13] = 0;
+            historyWindow[14] = buttonBorder[8][14];
+            historyWindow[15] = buttonBorder[8][15];
+            // width, height  + n to cover the borders.
+            historyWindow[18] = historyWindowBorder[18];
+            historyWindow[19] = historyWindowBorder[19];
+
+            historyWindowBorder[12] = 0;
+            historyWindowBorder[13] = 0;
+            historyWindowBorder[14] = buttonBorder[8][14];
+            historyWindowBorder[15] = buttonBorder[8][15];
+
+            // 'historyWindow' slide in animation.
+            // Clear the window while the window retracts.
+            clearArea[8] = 0;
+            clearArea[9] = 0;
+            clearArea[10] = historyWindow[14];
+            clearArea[11] = historyWindow[15];
+            //
+            //
+            clearArea[14] = historyWindow[18];
+            clearArea[15] = historyWindow[19];
+  // Width of 'historyWindow'
+  j = (buttonBorder[4][16] * 3) + 21 + 50;
+            historyWindow[16] = historyWindowBorder[16];
+            historyWindow[17] = historyWindowBorder[17];
+
+            // y coordinate overflow
+            if (j < 256 ) {
+              clearArea[12] = j + 5;
+              clearArea[13] = 0;
+            }
+            else if ( j > 255 && j < 511 ) {
+              clearArea[12] = j - 255;
+              clearArea[13] = 1;
+            }
+            else if ( j > 510 && j < 766 ) {
+              clearArea[12] = j - 510;
+              clearArea[13] = 2;
+            }
+            else if ( j > 765 && j < 1021 ) {
+              clearArea[12] = j - 765;
+              clearArea[13] = 3;
+            }
+            else if ( j > 1020 && j < 1276 ) {
+              clearArea[12] = j - 1020;
+              clearArea[13] = 4;
+            }
+            else if ( j > 1275 && j < 1531 ) {
+              clearArea[12] = j - 1275;
+              clearArea[13] = 5;
+            }
+            else if ( j > 1530 && j < 1786 ) {
+              clearArea[12] = j - 1530;
+              clearArea[13] = 6;
+            }
+            else if ( j > 1785 && j < 2041 ) {
+              clearArea[12] = j - 1785;
+              clearArea[13] = 7;
+            }
+            else if ( j > 2040 && j < 2296 ) {
+              clearArea[12] = j - 2040;
+              clearArea[13] = 8;
+            }
+            else if ( j > 2295 && j < 2551 ) {
+              clearArea[12] = j - 2295;
+              clearArea[13] = 9;
+            }
+            // y coordinate overflow
+            if (j < 256 ) {
+              historyWindowBorder[16] = j;
+              historyWindowBorder[17] = 0;
+            }
+            else if ( j > 255 && j < 511 ) {
+              historyWindowBorder[16] = j - 255;
+              historyWindowBorder[17] = 1;
+            }
+            else if ( j > 510 && j < 766 ) {
+              historyWindowBorder[16] = j - 510;
+              historyWindowBorder[17] = 2;
+            }
+            else if ( j > 765 && j < 1021 ) {
+              historyWindowBorder[16] = j - 765;
+              historyWindowBorder[17] = 3;
+            }
+            else if ( j > 1020 && j < 1276 ) {
+              historyWindowBorder[16] = j - 1020;
+              historyWindowBorder[17] = 4;
+            }
+            else if ( j > 1275 && j < 1531 ) {
+              historyWindowBorder[16] = j - 1275;
+              historyWindowBorder[17] = 5;
+            }
+            else if ( j > 1530 && j < 1786 ) {
+              historyWindowBorder[16] = j - 1530;
+              historyWindowBorder[17] = 6;
+            }
+            else if ( j > 1785 && j < 2041 ) {
+              historyWindowBorder[16] = j - 1785;
+              historyWindowBorder[17] = 7;
+            }
+            else if ( j > 2040 && j < 2296 ) {
+              historyWindowBorder[16] = j - 2040;
+              historyWindowBorder[17] = 8;
+            }
+            else if ( j > 2295 && j < 2551 ) {
+              historyWindowBorder[16] = j - 2295;
+              historyWindowBorder[17] = 9;
+            }
+            //printf("    i %d   j %d    x %d\n", i, j, ((buttonBorder[4][16] * 3) + 50 + 20 + 2) );
+            // Scroll wheel track.
+            // y coordinate overflow
+            //printf(" before value %d\n", historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10);
+            if ((historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 256 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10);
+              scrollBackgroundPolyfill[13] = 0;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 255 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 511 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 255;
+              scrollBackgroundPolyfill[13] = 1;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 510 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 766 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 510;
+              scrollBackgroundPolyfill[13] = 2;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 765 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1021 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 765;
+              scrollBackgroundPolyfill[13] = 3;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1020 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1276 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1020;
+              scrollBackgroundPolyfill[13] = 4;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1275 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1531 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1275;
+              scrollBackgroundPolyfill[13] = 5;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1530 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 1786 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1530;
+              scrollBackgroundPolyfill[13] = 6;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 1785 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2041 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 1785;
+              scrollBackgroundPolyfill[13] = 7;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2040 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2296 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2040;
+              scrollBackgroundPolyfill[13] = 8;
+            }
+            else if ( (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) > 2295 && (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) < 2551 ) {
+              scrollBackgroundPolyfill[12] = (historyWindowBorder[12] + (historyWindowBorder[13] * 255) + historyWindowBorder[16] + (historyWindowBorder[17] * 255) - 10) - 2295;
+              scrollBackgroundPolyfill[13] = 9;
+            }
+
+            clearAreaWrite = write(sock, clearArea, sizeof(clearArea));
+            historyWindowWrite = write(sock, historyWindow, sizeof(historyWindow));
+            //printf("  x %d %d\n", scrollBackgroundPolyfill[12], scrollBackgroundPolyfill[13]);
+            scrollBackgroundPolyfill[14] = historyWindowBorder[14];
+            scrollBackgroundPolyfill[15] = historyWindowBorder[15];
+            scrollBackgroundPolyfill[16] = 10;
+            scrollBackgroundPolyfill[17] = 0;
+            scrollBackgroundPolyfill[18] = historyWindowBorder[18];
+            scrollBackgroundPolyfill[19] = historyWindowBorder[19];
+            scrollBackgroundPolyfillWrite = write(sock, scrollBackgroundPolyfill, sizeof(scrollBackgroundPolyfill));
+
+            // x coordinate overflow.
+            if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 256 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15);
+              clearHistoryPolyfill[13] = 0;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 255 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 511 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 255;
+              clearHistoryPolyfill[13] = 1;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 510 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 766 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 510;
+              clearHistoryPolyfill[13] = 2;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 765 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1021 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 765;
+              clearHistoryPolyfill[13] = 3;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1020 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1276 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1020;
+              clearHistoryPolyfill[13] = 4;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1275 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1531 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1275;
+              clearHistoryPolyfill[13] = 5;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1530 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 1786 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1530;
+              clearHistoryPolyfill[13] = 6;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 1785 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2041 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 1785;
+              clearHistoryPolyfill[13] = 7;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2040 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2296 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2040;
+              clearHistoryPolyfill[13] = 8;
+            }
+            else if ( (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) > 2295 && (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) < 2551 ) {
+              clearHistoryPolyfill[12] = (((historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255)) / 2) - 10 - 15) - 2295;
+              clearHistoryPolyfill[13] = 9;
+            }
+
+            // y coordinate overflow
+            if ((historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 256 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20;
+              clearHistoryPolyfill[15] = 0;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 255 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 511 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 255;
+              clearHistoryPolyfill[15] = 1;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 510 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 766 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 510;
+              clearHistoryPolyfill[15] = 2;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 765 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1021 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 765;
+              clearHistoryPolyfill[15] = 3;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1276 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1020;
+              clearHistoryPolyfill[15] = 4;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1531 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1275;
+              clearHistoryPolyfill[15] = 5;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 1786 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1530;
+              clearHistoryPolyfill[15] = 6;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2041 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 1785;
+              clearHistoryPolyfill[15] = 7;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2296 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2040;
+              clearHistoryPolyfill[15] = 8;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 < 2551 ) {
+              clearHistoryPolyfill[14] = (historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 - 2295;
+              clearHistoryPolyfill[15] = 9;
+            }
+            //
+            clearHistoryPolyfill[16] = 50;
+            clearHistoryPolyfill[17] = 0;
+            clearHistoryPolyfill[18] = 20;
+            clearHistoryPolyfill[19] = 0;
+            //printf("  x %d %d  wd %d %d\n", clearHistoryPolyfill[12], clearHistoryPolyfill[13], clearHistoryPolyfill[16], clearHistoryPolyfill[17]);
+            //clearHistoryPolyfill[8] = gcID.one + gcIDFour;
+            clearHistoryPolyfillWrite = write(sock, clearHistoryPolyfill, sizeof(clearHistoryPolyfill));
+            historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+  /////////////
+            // 'write()' the 'Clear' text.
+            // x coordinate overflow
+            if (clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 256 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9;
+              clearHistoryButton[1] = 0;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 255 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 511 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 255;
+              clearHistoryButton[1] = 1;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 510 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 766 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 510;
+              clearHistoryButton[1] = 2;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 765 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1021 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 765;
+              clearHistoryButton[1] = 3;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1020 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1276 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1020;
+              clearHistoryButton[1] = 4;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1275 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1531 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1275;
+              clearHistoryButton[1] = 5;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1530 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 1786 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1530;
+              clearHistoryButton[1] = 6;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 1785 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2041 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 1785;
+              clearHistoryButton[1] = 7;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2040 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2296 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2040;
+              clearHistoryButton[1] = 8;
+            }
+            else if ( clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 > 2295 && clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 < 2551 ) {
+              clearHistoryButton[0] = clearHistoryPolyfill[12] + (clearHistoryPolyfill[13] * 255) + 9 - 2295;
+              clearHistoryButton[1] = 9;
+            }
+
+            // y coordinate overflow
+            if (clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 256 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12;
+              clearHistoryButton[3] = 0;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 255 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 511 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 255;
+              clearHistoryButton[3] = 1;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 510 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 766 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 510;
+              clearHistoryButton[3] = 2;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 765 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1021 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 765;
+              clearHistoryButton[3] = 3;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1020 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1276 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1020;
+              clearHistoryButton[3] = 4;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1275 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1531 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1275;
+              clearHistoryButton[3] = 5;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1530 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 1786 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1530;
+              clearHistoryButton[3] = 6;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 1785 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2041 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 1785;
+              clearHistoryButton[3] = 7;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2040 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2296 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2040;
+              clearHistoryButton[3] = 8;
+            }
+            else if ( clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 > 2295 && clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 < 2551 ) {
+              clearHistoryButton[2] = clearHistoryPolyfill[14] + (clearHistoryPolyfill[15] * 255) + 12 - 2295;
+              clearHistoryButton[3] = 9;
+            }
+            clearIterator = 0;
+            while (clearIterator < sizeof(clearHistoryText)) {
+            //  printf("clearHistoryText[%d]  %c\n", clearIterator, clearHistoryText[clearIterator]);
+              //printf("  eventCode 4 x %d %d\n", clearHistoryButton[0], clearHistoryButton[1]);
+              //printf("  y %d %d\n", clearHistoryButton[2], clearHistoryButton[3]);
+              clearHistory[12] = clearHistoryButton[0]; // X
+              clearHistory[13] = clearHistoryButton[1];
+              clearHistory[14] = clearHistoryButton[2]; // Y
+              clearHistory[15] = clearHistoryButton[3];
+              clearHistory[18] = clearHistoryText[clearIterator];  // The text strings (STRING8).
+              clearHistoryWrite = write(sock, clearHistory, sizeof(clearHistory));
+              clearHistory[12] += 7;
+              // y coordinate overflow
+              if (clearHistory[12] < 256 ) {
+                clearHistoryButton[0] = clearHistory[12];
+                clearHistoryButton[1] = clearHistory[13];
+              }
+              else if ( clearHistory[12] > 255 ) {
+                clearHistoryButton[0] = clearHistory[12] - 255;
+                clearHistoryButton[1] = clearHistory[13] + 1;
+              }
+
+              clearIterator++;
+            }
+
+
+
+  //bookmark3 - eventCode 6
+  ///////////
+            // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
             i = 0;
-            m = 0;
-          }
+            // When the amount of expressions exceed the vertical window.
+            // Increments 'i' using length from 'keyInputAnswerLength[]' via 'm'.
+            // The scroll up or down functionality is repeated in 'eventCode == 4' on
+            // button press '4' or '5' indicating input from the scroll wheel.
+            if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
+              // 'scrollM' tracks the number of increasing starting 'm' to increment the starting length 'i'.
+              m = scrollM;
+              previousNewM = m-1;
+              // Calculates the increased starting 'i'.
+              while (previousNewM >= 0) {
+                //printf("  i %d  len %d  m %d    %c\n", i, keyInputAnswerLength[m], m, charKeyInputAnswer[i]);
+                i = (i + keyInputAnswerLength[previousNewM]);
+                previousNewM--;
+              }
+            }
+            else {
+              i = 0;
+              m = 0;
+            }
 
-          //printf("i %d  total len %d\n", i, charKeyInputAnswerLength);
-
-          // todo xy overflow
-          // Decrease scroll button size every 'n' 'scrollM'
-          // Button height and y coordinate is based on number of calculations over the window
+            // Decrease scroll button size every 'n' 'scrollM'
+            // Button height and y coordinate is based on number of calculations over the window
         // doesnt totally work unless convert to int and divide or use powers of two
         // maximum calculations: 51
-////////////////
-////////////////
-          if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
-            scrollButtonHeight = (historyWindow[18] / ( totalCalculations - (visibleCalculations-1)));
-            scrollButtonPolyfill[12] = historyWindow[12] + historyWindow[16] - 10;
-            scrollButtonPolyfill[13] = historyWindow[13];
             //printf("visibleCalculations %d  totalCalculations %d\n", visibleCalculations, totalCalculations);
-            if (historyWindow[14] + ( scrollButtonHeight * scrollM ) > 255) {
-              scrollButtonPolyfill[14] = (historyWindow[14] + ( scrollButtonHeight * scrollM )) - 255;
-              scrollButtonPolyfill[15] = historyWindow[15] + 1;
-            }
-            else {
-              scrollButtonPolyfill[14] = historyWindow[14] + ( scrollButtonHeight * scrollM );
-              scrollButtonPolyfill[15] = historyWindow[15];
-            }
-            //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
-            scrollButtonPolyfill[16] = 10;
-            scrollButtonPolyfill[17] = 0;
-            scrollButtonPolyfill[18] = scrollButtonHeight;
-            scrollButtonPolyfill[19] = 0;
-            scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
-          }
-          // Drag scroll wheel along the background rectangle 'scrollBackgroundPolyfill'.
-          // From 'eventCode 4' when the scroll button has been clicked.
-          if (scrollButtonRelease == 1) {
-            scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
-            // Change vertical position with 'scrollM' when the current 'eventCode 6' y coordinates
-            // are larger or smaller than the button's height +- 1/2 the size of the button.
+            if (totalCalculations > visibleCalculations-2 && visibleCalculations != 0) {
 
-            // Number of inputs has exceeded the screensize.
-            //if (totalCalculations > visibleCalculations - 2 && visibleCalculations != 0) {
-            if (totalCalculations > visibleCalculations - 2 && visibleCalculations != 0) {
-              // Stops decreasing 'scrollM'.
-              if (scrollM > 0) {
-             // todo overflow
-                if (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2) < 0) {
-                  eventCodeSixScroll14 = (scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2)) + 255;
-                  eventCodeSixScroll15 = scrollButtonPolyfill[15] - 1;
-                }
-                else {
-                  eventCodeSixScroll14 = scrollButtonPolyfill[14] - (scrollButtonPolyfill[18] / 2);
-                  eventCodeSixScroll15 = scrollButtonPolyfill[15];
-                }
-              // todo overflow
-                // Moves the scroll button up when the mouse's y coordinates are less than the button's y coordinates - 1/2 the size.
-                if (responseWindowInput[27] < eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] < eventCodeSixScroll14 )  ) {
-                  scrollM--;
-                }
+            scrollButtonHeight = (historyWindow[18] / ( totalCalculations - (visibleCalculations-1)));
+            // x coordinate overflow
+            if (historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 256 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10;
+              scrollButtonPolyfill[13] = 0;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 255 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 511 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 255;
+              scrollButtonPolyfill[13] = 1;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 510 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 766 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 510;
+              scrollButtonPolyfill[13] = 2;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 765 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1021 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 765;
+              scrollButtonPolyfill[13] = 3;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1020 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1276 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1020;
+              scrollButtonPolyfill[13] = 4;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1275 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1531 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1275;
+              scrollButtonPolyfill[13] = 5;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1530 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 1786 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1530;
+              scrollButtonPolyfill[13] = 6;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 1785 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2041 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 1785;
+              scrollButtonPolyfill[13] = 7;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2040 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2296 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2040;
+              scrollButtonPolyfill[13] = 8;
+            }
+            else if ( historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 > 2295 && historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 < 2551 ) {
+              scrollButtonPolyfill[12] = historyWindow[12] + (historyWindow[13]) + historyWindow[16] + (historyWindow[17] * 255) - 10 - 2295;
+              scrollButtonPolyfill[13] = 9;
+            }
+            // y coordinate overflow
+            if (historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 256 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM );
+              scrollButtonPolyfill[15] = 0;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 255 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 511 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 255;
+              scrollButtonPolyfill[15] = 1;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 510 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 766 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 510;
+              scrollButtonPolyfill[15] = 2;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 765 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1021 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 765;
+              scrollButtonPolyfill[15] = 3;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1020 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1276 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1020;
+              scrollButtonPolyfill[15] = 4;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1275 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1531 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1275;
+              scrollButtonPolyfill[15] = 5;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1530 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 1786 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1530;
+              scrollButtonPolyfill[15] = 6;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 1785 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2041 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 1785;
+              scrollButtonPolyfill[15] = 7;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2040 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2296 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2040;
+              scrollButtonPolyfill[15] = 8;
+            }
+            else if ( historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) > 2295 && historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) < 2551 ) {
+              scrollButtonPolyfill[14] = historyWindow[14] + (historyWindow[15] * 255) + ( scrollButtonHeight * scrollM ) - 2295;
+              scrollButtonPolyfill[15] = 9;
+            }
+              //printf("scrollM %d  div %d %d  window %d\n", scrollM, scrollButtonPolyfill[14], scrollButtonPolyfill[15], historyWindow[18]);
+              scrollButtonPolyfill[16] = 10;
+              scrollButtonPolyfill[17] = 0;
+              scrollButtonPolyfill[18] = scrollButtonHeight;
+              scrollButtonPolyfill[19] = 0;
+              scrollButtonPolyfillWrite = write(sock, scrollButtonPolyfill, sizeof(scrollButtonPolyfill));
+            }
+
+            /////
+            // y coordinate overflow
+            if ((historyWindow[14] + (historyWindow[15] * 255) + 20) < 256 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20);
+              keyInputText[15] = 0;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 255 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 511 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 255;
+              keyInputText[15] = 1;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 510 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 766 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 510;
+              keyInputText[15] = 2;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 765 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1021 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 765;
+              keyInputText[15] = 3;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1020 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1276 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1020;
+              keyInputText[15] = 4;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1275 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1531 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1275;
+              keyInputText[15] = 5;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1530 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 1786 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1530;
+              keyInputText[15] = 6;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 1785 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2041 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 1785;
+              keyInputText[15] = 7;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2040 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2296 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2040;
+              keyInputText[15] = 8;
+            }
+            else if ( (historyWindow[14] + (historyWindow[15] * 255) + 20) > 2295 && (historyWindow[14] + (historyWindow[15] * 255) + 20) < 2551 ) {
+              keyInputText[14] = (historyWindow[14] + (historyWindow[15] * 255) + 20) - 2295;
+              keyInputText[15] = 9;
+            }
+            // 'm' and 'n' are responsible for tracking current length and increasing y coordinate.
+            n = 1;
+            // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
+            //i = 0;
+            // Decreasing space between characters.
+            j = 10;
+            // Equation is 'historyWindow' right x coordinate minus the length of the char spacing.
+            k = (10 * keyInputAnswerLength[m]) + 25;
+            // 'write()' the history input/output arithmatic 'charKeyInputAnswer[]' in the 'historyWindow'.
+            while (i < charKeyInputAnswerLength) {
+              // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus 'j' for character spacing.
+              previousKeyInput12 = (historyWindow[12] + (historyWindow[13] * 255) + historyWindow[16] + (historyWindow[17] * 255) - k) + j;
+              //previousKeyInput12 = historyWindow[12] + j;
+
+  // could probably delete this later
+  //previousKeyInput13 = historyWindow[13] + historyWindow[17];
+
+              if (previousKeyInput12 < 255) {
+                keyInputText[12] = previousKeyInput12;
+                keyInputText[13] = 0;
               }
-              // Stops increasing 'scrollM' before the difference between 'totalCalculations' and 'visibleCalculations' is reached.
-              if (scrollM < ((totalCalculations - 1) - (visibleCalculations - 1) )) {
-            //todo overflow
-                if ( (scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2) ) ) > 255) {
-                  eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2)) - 255;
-                  eventCodeSixScroll15 = scrollButtonPolyfill[15] + 1;
-                }
-                else {
-                  eventCodeSixScroll14 = scrollButtonPolyfill[14] + (scrollButtonPolyfill[18] + (scrollButtonPolyfill[18] / 2));
-                  eventCodeSixScroll15 = scrollButtonPolyfill[15];
-                }
-              // todo overflow
-
-
-                // Increases 'scrollM' and moves the button down when the mouse's coordinates exceed the bottom of the button + 1/2 the size.
-                if (responseWindowInput[27] > eventCodeSixScroll15 || ( responseWindowInput[27] == eventCodeSixScroll15 && responseWindowInput[26] > eventCodeSixScroll14 ) ) {
-                  scrollM++;
-                }
+              // Overflow for the decreasing x coordinate.
+              else if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
+                keyInputText[12] = previousKeyInput12 - 255;
+                keyInputText[13] = 1;
               }
-            }
-          } // closes if 'scrollButtonRelease'
-          // Initial 'y' coordinate. Incremented after every arithmatic in the loop.
-          // Overflow for the initial y coordinate
-          if ((historyWindow[14] + 20 ) > 255) {
-            keyInputText[14] = ( historyWindow[14] + 20 ) - 255;
-            keyInputText[15] = historyWindow[15] + 1 ;
-          }
-          else {
-            keyInputText[14] = historyWindow[14] + 20;
-            keyInputText[15] = historyWindow[15];
-          }
-          // 'm' and 'n' are responsible for tracking current length and increasing y coordinate.
-          n = 1;
-          // 'i' increments the length of all of the arithmatic 'charKeyInputAnswerLength'.
-          //i = 0;
-          // Decreasing space between characters.
-          j = 10;
-          // Equation is 'historyWindow' right x coordinate minus the length of the char spacing.
-          k = (10 * keyInputAnswerLength[m]) + 25;
-          // 'write()' the history input/output arithmatic 'charKeyInputAnswer[]' in the 'historyWindow'.
-          while (i < charKeyInputAnswerLength) {
-            // x coordinate plus 'historyWindow' width minus the current expression's length * 10, plus 'j' for character spacing.
-            previousKeyInput12 = (historyWindow[12] + historyWindow[16] - k) + j;
-            //previousKeyInput12 = historyWindow[12] + j;
-            previousKeyInput13 = historyWindow[13] + historyWindow[17];
-
-            // Overflow for the decreasing x coordinate.
-            if (previousKeyInput12 > 255 && previousKeyInput12 < 511) {
-              keyInputText[12] = previousKeyInput12 - 255;
-              keyInputText[13] = previousKeyInput13 + 1;
-            }
-            else if (previousKeyInput12 >= 0 && previousKeyInput12 < 256) {
-              keyInputText[12] = previousKeyInput12;
-              keyInputText[13] = previousKeyInput13;
-            }
-            else if ( previousKeyInput12 < 0 && previousKeyInput12 > -256 ) {
-              keyInputText[12] = previousKeyInput12 + 255;
-              keyInputText[13] = previousKeyInput13 - 1;
-            }
-            else if ( previousKeyInput12 < -255 && previousKeyInput12 > -511 ) {
-              keyInputText[12] = previousKeyInput12 + 510;
-              keyInputText[13] = previousKeyInput13 - 2;
-            }
-            else if ( previousKeyInput12 < -510 && previousKeyInput12 > -766 ) {
-              keyInputText[12] = previousKeyInput12 + 765;
-              keyInputText[13] = previousKeyInput13 - 3;
-            }
-            else if ( previousKeyInput12 < -765 && previousKeyInput12 > -1021 ) {
-              keyInputText[12] = previousKeyInput12 + 1020;
-              keyInputText[13] = previousKeyInput13 - 4;
-            }
-            else if ( previousKeyInput12 < -1020 && previousKeyInput12 > -1276 ) {
-              keyInputText[12] = previousKeyInput12 + 1275;
-              keyInputText[13] = previousKeyInput13 - 5;
-            }
-            else if ( previousKeyInput12 < -1275 && previousKeyInput12 > -1531 ) {
-              keyInputText[12] = previousKeyInput12 + 1530;
-              keyInputText[13] = previousKeyInput13 - 6;
-            }
-            else if ( previousKeyInput12 < -1530 && previousKeyInput12 > -1786 ) {
-              keyInputText[12] = previousKeyInput12 + 1785;
-              keyInputText[13] = previousKeyInput13 - 7;
-            }
-            else if ( previousKeyInput12 < -1785 && previousKeyInput12 > -2041 ) {
-              keyInputText[12] = previousKeyInput12 + 2040;
-              keyInputText[13] = previousKeyInput13 - 8;
-            }
-            else if ( previousKeyInput12 < -2040 && previousKeyInput12 > -2296 ) {
-              keyInputText[12] = previousKeyInput12 + 2295;
-              keyInputText[13] = previousKeyInput13 - 9;
-            }
-            // 'write()' if the text coordinate is greater than the left most text window boundary.
-            // Left most text window boundary.
-            if ( (keyInputText[13] > historyWindow[13]) || (keyInputText[13] == historyWindow[13] && keyInputText[12] >= historyWindow[12]) ) {
-              //printf("text %d %d  x coord %d %d\n", keyInputText[14], keyInputText[15], (historyWindow[14] + historyWindow[18]) - 255, 1);
-              //printf("y lim %d %d\n", historyWindow[14] + historyWindow[18] - 255, keyInputText[15]);
-              //printf("2nd lim %d %d\n", ((historyWindow[14] + historyWindow[18]) - 20) - 255, keyInputText[15] );
-              if ( (keyInputText[15] < 1) || (keyInputText[15] == 1 && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 255 - 20))) {
-                // Vertical coordinate limit.
-                // The text string.
-                keyInputText[18] = charKeyInputAnswer[i];
-                //printf("%d %c  x %d\n", i, charKeyInputAnswer[i]);
-                keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
+              else if ( previousKeyInput12 > 510 && previousKeyInput12 < 766 ) {
+                keyInputText[12] = previousKeyInput12 - 510;
+                keyInputText[13] = 2;
               }
-            }
-            else {
-              //printf("  charSkip\n");
-              // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
-              //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
-            //charSkip = 0;
-            }
-            // Increases the y coordinate when the current expression's length 'n' equals
-            // that expression's length previously recorded on input with 'keyInputAnswerLength[m]'.
-            // 'm' is increased and 'n' is reset as '0'. Space 'j' is also reset to '0'.
-            //       m   0  1  2  3  4
-            // '...l[m]' 5  7  6  ....
-            //       n   5  7  6  ....
-            if ( n == keyInputAnswerLength[m] ) {
-              m++;
-              // 'm' is ordered '1-n' height of the window. 'historyWindow' shifts text upward when
-              // 'scrollM' is greater than 0 and the difference 'm - scrollM' retains the vertical spacing.
-              if (scrollM > 0) {
-                if ((historyWindow[14] + 20 + ((m - scrollM) * 20) ) > 255) {
-                  keyInputText[14] = ( historyWindow[14] + 20 + ((m - scrollM) * 20) ) - 255;
-                  keyInputText[15] = historyWindow[15] + 1 ;
-                }
-                else {
-                  keyInputText[14] = historyWindow[14] + 20 + ((m - scrollM) * 20);
-                  keyInputText[15] = historyWindow[15];
+              else if ( previousKeyInput12 > 765 && previousKeyInput12 < 1021 ) {
+                keyInputText[12] = previousKeyInput12 - 765;
+                keyInputText[13] = 3;
+              }
+              else if ( previousKeyInput12 > 1020 && previousKeyInput12 < 1276 ) {
+                keyInputText[12] = previousKeyInput12 - 1020;
+                keyInputText[13] = 4;
+              }
+              else if ( previousKeyInput12 > 1275 && previousKeyInput12 < 1531 ) {
+                keyInputText[12] = previousKeyInput12 - 1275;
+                keyInputText[13] = 5;
+              }
+              else if ( previousKeyInput12 > 1530 && previousKeyInput12 < 1786 ) {
+                keyInputText[12] = previousKeyInput12 - 1530;
+                keyInputText[13] = 6;
+              }
+              else if ( previousKeyInput12 > 1785 && previousKeyInput12 < 2041 ) {
+                keyInputText[12] = previousKeyInput12 - 1785;
+                keyInputText[13] = 7;
+              }
+              else if ( previousKeyInput12 > 2040 && previousKeyInput12 < 2296 ) {
+                keyInputText[12] = previousKeyInput12 - 2040;
+                keyInputText[13] = 8;
+              }
+              else if ( previousKeyInput12 > 2295 && previousKeyInput12 < 2551 ) {
+                keyInputText[12] = previousKeyInput12 - 2295;
+                keyInputText[13] = 9;
+              }
+
+              // 'write()' if the text coordinate is greater than the left most text window boundary.
+              // Left most text window boundary.
+              if ( (keyInputText[13] > historyWindow[13]) || (keyInputText[13] == historyWindow[13] && keyInputText[12] >= historyWindow[12]) ) {
+                //printf("text %d %d  x coord %d %d\n", keyInputText[14], keyInputText[15], (historyWindow[14] + historyWindow[18]) - 255, 1);
+                //printf("y lim %d %d\n", historyWindow[14] + historyWindow[18] - 255, keyInputText[15]);
+                //printf("2nd lim %d %d\n", ((historyWindow[14] + historyWindow[18]) - 20) - 255, keyInputText[15] );
+  //                  if ( (keyInputText[15] < historyWindow[15]) || (keyInputText[15] == historyWindow[15] && keyInputText[14] <= ((historyWindow[14] + historyWindow[18]) - 20))) {
+                if ( (keyInputText[14] + (keyInputText[15] * 255) ) <= ( historyWindow[14] + (historyWindow[15] * 255) + historyWindow[18] + (historyWindow[19] * 255) ) - 20 ) {
+                  // Vertical coordinate limit.
+                  // The text string.
+                  keyInputText[18] = charKeyInputAnswer[i];
+                  //printf("%d %c  x %d\n", i, charKeyInputAnswer[i]);
+                  keyInputTextWrite = write(sock, keyInputText, sizeof(keyInputText));
                 }
               }
               else {
-                if ((historyWindow[14] + 20 + (m * 20) ) > 255) {
-                  keyInputText[14] = ( historyWindow[14] + 20 + (m * 20) ) - 255;
-                  keyInputText[15] = historyWindow[15] + 1 ;
+                //printf("  charSkip\n");
+                // Don't add characters to 'charKeyInput[i]' when 'keyInputText' coordinates are less than the text input window on the next
+                //  'eventCode == 2' keyboard press or 'eventCode == 4' button press.
+              //charSkip = 0;
+
+              }
+              // Increases the y coordinate when the current expression's length 'n' equals
+              // that expression's length previously recorded on input with 'keyInputAnswerLength[m]'.
+              // 'm' is increased and 'n' is reset as '0'. Space 'j' is also reset to '0'.
+              //       m   0  1  2  3  4
+              // '...l[m]' 5  7  6  ....
+              //       n   5  7  6  ....
+              if ( n == keyInputAnswerLength[m] ) {
+                m++;
+                // 'm' is ordered '1-n' height of the window. 'historyWindow' shifts text upward when
+                // 'scrollM' is greater than 0 and the difference 'm - scrollM' retains the vertical spacing.
+                if (scrollM > 0) {
+
+                  if (( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 256 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) );
+                    keyInputText[15] = 0;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 511 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 255;
+                    keyInputText[15] = 1;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 766 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 510;
+                    keyInputText[15] = 2;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1021 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 765;
+                    keyInputText[15] = 3;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1276 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1020;
+                    keyInputText[15] = 4;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1531 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1275;
+                    keyInputText[15] = 5;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 1786 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1530;
+                    keyInputText[15] = 6;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2041 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 1785;
+                    keyInputText[15] = 7;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2296 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2040;
+                    keyInputText[15] = 8;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) < 2551 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + ((m - scrollM) * 20) ) - 2295;
+                    keyInputText[15] = 9;
+                  }
                 }
                 else {
-                  keyInputText[14] = historyWindow[14] + 20 + (m * 20);
-                  keyInputText[15] = historyWindow[15];
+                  ////
+                  if (( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 256 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) );
+                    keyInputText[15] = 0;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 255 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 511 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 255;
+                    keyInputText[15] = 1;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 510 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 766 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 510;
+                    keyInputText[15] = 2;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 765 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1021 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 765;
+                    keyInputText[15] = 3;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1020 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1276 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1020;
+                    keyInputText[15] = 4;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1275 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1531 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1275;
+                    keyInputText[15] = 5;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1530 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 1786 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1530;
+                    keyInputText[15] = 6;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 1785 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2041 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 1785;
+                    keyInputText[15] = 7;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2040 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2296 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2040;
+                    keyInputText[15] = 8;
+                  }
+                  else if ( ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) > 2295 && ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) < 2551 ) {
+                    keyInputText[14] = ( historyWindow[14] + (historyWindow[15]) + 20 + (m * 20) ) - 2295;
+                    keyInputText[15] = 9;
+                  }
+                  ////
                 }
+                // char spacing '10' * the length of the next expression.
+                k = (10 * keyInputAnswerLength[m]) + 25;
+                j = 0;
+                n = 0;
               }
-              // char spacing '10' * the length of the next expression.
-              k = (10 * keyInputAnswerLength[m]) + 25;
-              j = 0;
-              n = 0;
+              // Length of the current arithmatic (starts at '1').
+              n++;
+              // Entire historical char[].
+              i++;
+              // Space incrementer.
+              j = j + 10;
             }
-            // Length of the current arithmatic (starts at '1').
-            n++;
-            // Entire historical char[].
-            i++;
-            // Space incrementer.
-            j = j + 10;
-          }
-          historyWindowBorder[12] = 0;
-          historyWindowBorder[13] = 0;
-          historyWindowBorder[14] = buttonBorder[8][14];
-          historyWindowBorder[15] = buttonBorder[8][15];
-          historyWindowBorder[16] = (buttonBorder[4][16] * 4) + 20 + 2;
-          historyWindowBorder[17] = buttonBorder[4][17];
-          historyWindowBorder[18] = (buttonBorder[4][18] * 3) + 20 + 2;
-          historyWindowBorder[19] = buttonBorder[4][19];
-          historyWindowBorderWrite = write(sock, historyWindowBorder, sizeof(historyWindowBorder));
+          }  // Closes the 'screenCheckZero == 1'
+
+///////////
+
+          if (screenCheckOne == 1) {
+          }  // Closes the 'screenCheckOne == 1'
+
+///////////
+
         }  // Closes the 'historyCheck == 0'
         j = 0;
 
@@ -11689,6 +14265,11 @@ if (buttonTextOne12XStartCoordinate > 255) {
 
           // 'write()' the 'charKeyInputAnswer[i]' in the history window.
           if (historyCheck == 0) {
+
+
+//bookmark4
+
+
             // Clear the previous 'historyWindow' contents and 'write()'
             // Redefine the 'clearArea' opcode 61 packet to the current specifications.
             // XY coordinates.
